@@ -1,5 +1,5 @@
 {
- "em": "2026-12-23T02:55:08+00:00",
+ "em": "2026-12-23T02:57:58+00:00",
  "itens": [
   {
    "t": "Grammarly settles lawsuit from authors over its AI ‘expert review’ feature",
@@ -70,13 +70,6 @@
    "f": "TechCrunch",
    "d": "2026-12-22",
    "r": "Restrictions on cryptanalysis recently introduced by major AI labs have riled the American cryptography community. Many see it as the latest iteration in a long-standing fight over who controls encryption."
-  },
-  {
-   "t": "Bringing real-time security oversight to AI agents",
-   "l": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-   "f": "Google DeepMind",
-   "d": "2026-12-22",
-   "r": "An early assessment of Google DeepMind’s built-in security oversight agent."
   },
   {
    "t": "Google admits AI search is making ‘far fewer people’ visit websites",
@@ -168,6 +161,13 @@
    "f": "OpenAI",
    "d": "2026-12-21",
    "r": "In two preprints, physicists describe how GPT-Ada helped them model an accelerating universe and move closer to simulating the Standard Model in real time."
+  },
+  {
+   "t": "Concerto Biosciences is tapping into the power of microbial communities",
+   "l": "https://news.mit.edu/2026/concerto-biosciences-tapping-into-power-microbial-communities-1218",
+   "f": "MIT News",
+   "d": "2026-12-18",
+   "r": "The alumni-founded startup’s phone-sized chip has analyzed 75 million distinct combinations of microbes to help develop treatments and other products."
   }
  ]
 }
