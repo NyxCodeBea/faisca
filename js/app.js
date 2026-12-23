@@ -35,7 +35,7 @@ function ir(k) { S = T = null; aba = k; TELAS[k](); }
 
 // ---------- começo ----------
 function comeco() {
-  pintar(`<div class="tela"><form class="rola" id="fn" style="justify-content:center">${faisca('min(220px,58vw)')}<h1 style="text-align:center">Oi! Eu sou a Faísca</h1><p class="bolha">Vou te contar o que é IA desde o comecinho, uma coisinha por dia.</p>
+  pintar(`<div class="tela"><form class="rola" id="fn" style="justify-content:safe center">${faisca("min(220px,58vw)")}<h1 style="text-align:center">Oi! Eu sou a Faísca</h1><p class="bolha">Vou te contar o que é IA desde o comecinho, uma coisinha por dia.</p>
   <label class="campo">Como posso te chamar?<input id="nome" maxlength="24" autocomplete="given-name" required></label><button class="btn">Começar</button><button type="button" class="btn claro" data-a="login">Já tenho conta</button></form></div>`, { login: () => { aba = 'ajustes'; ajustes(); } }, false);
   $('#fn').onsubmit = e => { e.preventDefault(); const n = $('#nome').value.trim(); if (!n) return; Object.assign(E(), { nome: n, tsNome: Date.now() }); salvar(); ir('hoje'); };
 }
