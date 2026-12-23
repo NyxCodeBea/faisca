@@ -3,7 +3,7 @@ import { E, salvar, dia, feitas, proxima, vencidas, plantar, lembrou, esqueceu }
 import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import { A, BICHO, faisca, pote, jardim, minis, flor } from './arte.js';
-const VERSAO = '1.0.0';
+const VERSAO = '1.0.1';
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rico = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
