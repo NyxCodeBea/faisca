@@ -1,6 +1,6 @@
 // Conversa com o Gemini usando a chave da dona do app.
 // A chave fica só neste aparelho: não vai para o código, para o progresso nem para a nuvem.
-import { dia } from './estado.js';
+import { dia, naVida } from './estado.js';
 const K = 'faisca.gemini', KM = 'faisca.gemini.modelos', KU = 'faisca.gemini.uso';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export const LIMITE = 40;
@@ -8,7 +8,8 @@ const ler = k => { try { return localStorage.getItem(k) || ''; } catch { return 
 const por = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
 export const temChave = () => !!ler(K);
 // O Passinho mora no mesmo endereço: se a chave dele estiver neste aparelho, dá para usar a mesma com um toque.
-export const chaveDoPassinho = () => ler('passinho.gemini');
+// Só aparece se o Passinho estiver aberto na mesma conta: uma pessoa não usa a chave da outra.
+export const chaveDoPassinho = email => { try { return JSON.parse(ler('passinho.nuvem')).email === email ? ler('passinho.gemini') : ''; } catch { return ''; } };
 export const tirarChave = () => { por(K, ''); por(KM, ''); };
 const uso = () => { try { const u = JSON.parse(ler(KU)); if (u.d === dia()) return u.n; } catch {} return 0; };
 export const restam = () => Math.max(0, LIMITE - uso());
@@ -20,12 +21,14 @@ function explicar(s, m) {
   return 'O Gemini não respondeu agora. Tente de novo em alguns minutos.';
 }
 async function pedir(chave, caminho, corpo) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 30000); let r;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 30000), v = naVida(); let r;
   try { r = await fetch(BASE + caminho, { method: corpo ? 'POST' : 'GET', signal: c.signal, headers: { 'x-goog-api-key': chave, ...(corpo && { 'Content-Type': 'application/json' }) }, body: corpo && JSON.stringify(corpo) }); }
   catch { throw Object.assign(new Error(navigator.onLine === false ? 'A IA precisa de internet.' : 'O Gemini demorou demais. Tente de novo.'), { status: 0 }); }
   finally { clearTimeout(t); }
-  if (r.ok) return r.json();
-  const m = (await r.json().catch(() => ({}))).error?.message || '';
+  const j = await r.json().catch(() => ({}));
+  if (v !== naVida()) throw new Error('Você saiu da conta.');
+  if (r.ok) return j;
+  const m = j.error?.message || '';
   throw Object.assign(new Error(explicar(r.status, m)), { status: r.status });
 }
 async function modelos(chave) {

@@ -7,7 +7,19 @@ const ouvintes = [];
 export const aoSalvar = f => ouvintes.push(f);
 export const E = () => st;
 export let salvou = true;
-function gravar() { try { localStorage.setItem(K, JSON.stringify(st)); salvou = true; } catch { salvou = false; } }
+// De quem é o progresso guardado neste aparelho. Uma aba velha, de outra conta, não consegue gravar por cima.
+const DONO = 'faisca.dono', lerDono = () => { try { return localStorage.getItem(DONO) || ''; } catch { return ''; } };
+let meu = lerDono(), vida = 0;
+export const dono = () => meu;
+export const donoMudou = () => lerDono() !== meu;
+export const naVida = () => vida; // muda quando o aparelho é limpo: respostas atrasadas de antes são descartadas
+export function virarDono(id) { meu = id; try { localStorage.setItem(DONO, id); } catch {} }
+function gravar() { if (donoMudou()) return void (salvou = false); try { localStorage.setItem(K, JSON.stringify(st)); salvou = true; } catch { salvou = false; } }
+// Apaga tudo o que é do Faísca neste aparelho, e só dele: os outros apps ficam no mesmo endereço.
+export function limpar() {
+  st = vazio(); vida++; meu = '';
+  try { Object.keys(localStorage).filter(k => k.startsWith('faisca.')).forEach(k => localStorage.removeItem(k)); } catch {}
+}
 export function salvar() { gravar(); ouvintes.forEach(f => f()); }
 export function trocar(novo) { st = { ...vazio(), ...novo }; gravar(); }
 
