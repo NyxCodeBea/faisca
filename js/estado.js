@@ -1,6 +1,6 @@
 // Progresso: guardado na hora no aparelho e, com login, também na nuvem (nuvem.js).
 const K = 'faisca.v1';
-const vazio = () => ({ v: 1, nome: '', tsNome: 0, feitas: {}, dias: {}, rev: {}, explica: {}, noticias: {}, passo: null, tsPasso: 0 });
+const vazio = () => ({ v: 1, nome: '', tsNome: 0, feitas: {}, dias: {}, rev: {}, explica: {}, noticias: {}, chave: '', tsChave: 0, passo: null, tsPasso: 0 });
 let st = vazio();
 try { const s = JSON.parse(localStorage.getItem(K)); if (s && s.v === 1) st = { ...vazio(), ...s }; } catch {}
 const ouvintes = [];
@@ -13,7 +13,8 @@ let meu = lerDono(), vida = 0;
 export const dono = () => meu;
 export const donoMudou = () => lerDono() !== meu;
 export const naVida = () => vida; // muda quando o aparelho é limpo: respostas atrasadas de antes são descartadas
-// A chave do Gemini nunca se perde ao sair: fica guardada com o número da conta e só volta quando a mesma conta entra.
+// Só para chave antiga, das versões sem criptografia: ela ainda não subiu para a conta, então não pode se perder.
+// Fica separada pelo número da conta e, no próximo login dela, é criptografada (cofre.js).
 const CHAVE = 'faisca.gemini', COFRE = 'faisca.guardada.';
 export function virarDono(id) {
   meu = id;
@@ -24,7 +25,7 @@ export function virarDono(id) {
   } catch {}
 }
 function gravar() { if (donoMudou()) return void (salvou = false); try { localStorage.setItem(K, JSON.stringify(st)); salvou = true; } catch { salvou = false; } }
-// Apaga o progresso do Faísca neste aparelho, e só dele: os outros apps ficam no mesmo endereço. A chave do Gemini fica guardada.
+// Apaga o progresso do Faísca neste aparelho, e só dele: os outros apps ficam no mesmo endereço. 
 export function limpar() {
   const id = meu; st = vazio(); vida++; meu = '';
   try {
@@ -57,7 +58,7 @@ export function juntar(a, b) {
   for (const c of ['rev', 'explica', 'noticias']) { o[c] = { ...b[c] }; for (const k in a[c]) { const x = a[c][k], y = o[c][k]; o[c][k] = !y || (x.ts || 0) >= (y.ts || 0) ? x : y; } }
   for (const k of Object.keys(o.noticias).sort().slice(0, -14)) delete o.noticias[k];
   const recente = (campo, ts) => { const s = (b[ts] || 0) > (a[ts] || 0) ? b : a; o[campo] = s[campo]; o[ts] = s[ts]; };
-  recente('nome', 'tsNome'); recente('passo', 'tsPasso');
+  recente('nome', 'tsNome'); recente('passo', 'tsPasso'); recente('chave', 'tsChave');
   if (o.passo && o.feitas[o.passo.fase] && !o.passo.denovo) o.passo = null;
   return o;
 }

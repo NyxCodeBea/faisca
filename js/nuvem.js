@@ -1,6 +1,7 @@
 // Conta e sincronização (Supabase). A chave abaixo é PÚBLICA e pode ficar no código:
 // quem protege os dados é a regra do banco, em que cada conta só lê e grava a própria linha.
-import { E, trocar, juntar, aoSalvar, dia, limpar, dono, donoMudou, virarDono } from './estado.js';
+import * as cofre from './cofre.js';
+import { E, trocar, juntar, aoSalvar, dia, limpar, dono, donoMudou, virarDono, naVida } from './estado.js';
 const URL_ = 'https://hxskchxnljvkictkpgih.supabase.co';
 const PUB = 'sb_publishable_kW43IRyYvWK1XbEkf2377Q_8sEGq1aX';
 const SK = 'faisca.nuvem', TAB = '/rest/v1/faisca_progress';
@@ -32,33 +33,50 @@ async function ficha() {
   throw new Error('nuvem ' + r.status);
 }
 export async function entrar(email, senha) {
-  let r;
+  let r; const v = naVida();
   try { r = await pedir('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email: email.trim(), password: senha }) }); }
   catch { throw new Error('Sem internet agora. Tente de novo.'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) {
     const m = String(j.msg || j.error_description || j.message || '').toLowerCase();
-    throw new Error(m.includes('invalid login') ? 'E-mail ou senha errados.' : m.includes('not confirmed') ? 'Falta confirmar o e-mail na sua caixa de entrada.' : r.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : 'Não deu certo agora. Tente de novo.');
+    throw new Error(m.includes('invalid login') ? 'E-mail ou senha errados. Confira e tente de novo.' : m.includes('not confirmed') ? 'Falta confirmar o e-mail na sua caixa de entrada.' : r.status === 429 ? 'Muitas tentativas. Espere alguns minutos.' : 'Não deu certo agora. Tente de novo.');
   }
   // Conta diferente da que usou este aparelho: apaga o que ficou, para uma pessoa nunca ver nem herdar nada da outra.
+  if (v !== naVida()) throw new Error('Você saiu da conta.');
   const id = j.user?.id || '';
-  if (dono() && dono() !== id) { limpar(); mudou = 0; sess = null; }
+  if (!id) throw new Error('A nuvem respondeu errado. Tente de novo.');
+  if (dono() && dono() !== id) { limpar(); mudou = 0; sess = null; await cofre.esvaziar(); }
   virarDono(id); abrirSessao(j); await sincronizar();
+  if (!sess) return;
+  try { await cofre.destrancar(senha, id); } catch {}
+  if (mudou) await sincronizar(); // a chave criptografada sobe já
 }
-// Sair de verdade: primeiro garante que tudo subiu, depois apaga o progresso deste aparelho (a chave do Gemini fica guardada).
+// Pede a senha de novo para abrir o cofre da chave neste aparelho.
+export async function confirmar(senha) {
+  if (!sess) throw new Error('Entre de novo na sua conta.');
+  try { await entrar(sess.email, senha); } catch (e) { throw /^E-mail ou senha/.test(e.message) ? new Error('Senha errada. É a mesma que você usa para entrar no app.') : e; }
+}
+// Sair: primeiro garante que tudo subiu, depois apaga tudo deste aparelho. Ao entrar de novo, volta tudo, até a chave.
+// Exceção: chave antiga, ainda sem criptografia, não subiu e fica separada até o próximo login (ver virarDono).
 export async function sair() {
   clearTimeout(relogio); if (rodando) await rodando; await sincronizar(); clearTimeout(relogio);
   if (!sess) throw new Error('Entre de novo na sua conta.'); // acesso venceu: trava, mas não apaga nada
   if (aviso || mudou) throw new Error('Preciso de internet para guardar tudo antes de sair. Tente de novo daqui a pouco.');
-  const a = sess.a; sess = null; guardar(); limpar();
+  const a = sess.a; sess = null; guardar(); limpar(); visto = ''; await cofre.esvaziar();
   pedir('/auth/v1/logout?scope=local', { method: 'POST', headers: { Authorization: 'Bearer ' + a } }).catch(() => {});
 }
 // A senha é a mesma do Traço, e é lá que a senha nova é criada.
 export async function esqueci(email) { await pedir('/auth/v1/recover?redirect_to=' + encodeURIComponent('https://nyxcodebea.github.io/traco/'), { method: 'POST', body: JSON.stringify({ email: email.trim() }) }); }
 
+// Grava só se a nuvem ainda estiver como este aparelho viu por último: um aparelho nunca passa por cima do que outro salvou.
+let visto = '';
 async function enviar(a, keepalive) {
-  const r = await pedir(TAB + '?on_conflict=user_id', { method: 'POST', keepalive, headers: { Authorization: 'Bearer ' + a, Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ data: E(), updated_at: new Date().toISOString() }) });
+  const quando = new Date().toISOString(), op = { keepalive, body: JSON.stringify({ data: E(), updated_at: quando }) }, h = { Authorization: 'Bearer ' + a };
+  const r = visto ? await pedir(`${TAB}?updated_at=eq.${encodeURIComponent(visto)}&select=updated_at`, { ...op, method: 'PATCH', headers: { ...h, Prefer: 'return=representation' } })
+    : await pedir(TAB, { ...op, method: 'POST', headers: { ...h, Prefer: 'return=minimal' } });
+  if (r.status === 409 || (r.ok && visto && !(await r.json()).length)) return false; // outro aparelho gravou antes
   if (!r.ok) throw new Error('envio ' + r.status);
+  visto = quando; return true;
 }
 export function sincronizar() {
   if (!sess) return Promise.resolve();
@@ -66,13 +84,17 @@ export function sincronizar() {
   rodando = (async () => {
     let novo = false;
     try {
-      const a = await ficha();
-      const r = await pedir(TAB + '?select=data', { headers: { Authorization: 'Bearer ' + a } });
-      if (!r.ok) throw new Error('busca ' + r.status);
-      const la = (await r.json())[0]?.data;
-      if (la) { const antes = JSON.stringify(E()), junto = juntar(E(), la); novo = JSON.stringify(junto) !== antes; if (novo) trocar(junto); }
-      const v = mudou;
-      if (sess) { await enviar(a); if (v === mudou) mudou = 0; sess.ult = Date.now(); guardar(); }
+      for (let vez = 1; ; vez++) {
+        const a = await ficha();
+        const r = await pedir(TAB + '?select=data,updated_at', { headers: { Authorization: 'Bearer ' + a } });
+        if (!r.ok) throw new Error('busca ' + r.status);
+        const linha = (await r.json())[0], la = linha?.data; visto = linha?.updated_at || '';
+        if (la) { const antes = JSON.stringify(E()), junto = juntar(E(), la); if (JSON.stringify(junto) !== antes) { novo = true; trocar(junto); await cofre.carregar(); } }
+        const v = mudou;
+        if (!sess) break;
+        if (await enviar(a)) { if (v === mudou) mudou = 0; sess.ult = Date.now(); guardar(); break; }
+        if (vez === 4) throw new Error('nuvem ocupada');
+      }
       aviso = '';
     } catch (e) { aviso = !sess ? e.message : navigator.onLine === false ? 'Sem internet. Está salvo no aparelho e vai para a nuvem depois.' : 'A nuvem não respondeu. Está salvo no aparelho; tento de novo sozinho.'; }
     rodando = null; avisar(novo);
@@ -85,7 +107,7 @@ aoSalvar(() => { mudou++; if (sess) agendar(2500); });
 document.addEventListener('visibilitychange', () => {
   if (!sess) return;
   if (!document.hidden) return void sincronizar();
-  if (mudou && Date.now() < sess.exp - 5000 && JSON.stringify(E()).length < 60000) { clearTimeout(relogio); enviar(sess.a, true).then(() => { mudou = 0; }).catch(() => {}); }
+  if (mudou && Date.now() < sess.exp - 5000 && JSON.stringify(E()).length < 60000) { clearTimeout(relogio); const v = mudou; enviar(sess.a, true).then(foi => { if (foi && v === mudou) mudou = 0; }).catch(() => {}); }
 });
 addEventListener('online', () => sincronizar());
 export function situacao() {

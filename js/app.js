@@ -2,8 +2,11 @@ import { AULAS, CONCEITOS, ULTIMA, DEPOIS } from './aulas.js';
 import { E, salvar, dia, feitas, proxima, vencidas, plantar, lembrou, esqueceu, naVida } from './estado.js';
 import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
+import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, jardim, minis, flor } from './arte.js';
-const VERSAO = '1.1.1';
+const VERSAO = '1.2.0';
+// O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
+if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const rico = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
@@ -95,7 +98,7 @@ const link = (l, t) => /^https:\/\//.test(l) ? `<a class="link" href="${esc(l)}"
 function noticia(novo) {
   const x = E().noticias[dia()], velhas = Object.keys(E().noticias).filter(k => k !== dia()).sort().reverse().slice(0, 7);
   const corpo = x => `<section class="card pilha" style="background:#FFE7A6">${A.passaro}<h2>${esc(x.titulo)}</h2></section><section class="card"><h2>O que aconteceu</h2><p>${esc(x.aconteceu)}</p></section><section class="card"><h2>Como para uma criança</h2><p>${esc(x.crianca)}</p></section><section class="card"><h2>O que isso tem com você</h2><p>${esc(x.liga)}</p></section><p class="s" style="text-align:center">Resumo feito por IA a partir da manchete. Pode ter erro!</p>${link(x.link, `Ler a original em ${x.fonte} (${dataBR(x.data)})`)}`;
-  tela(`<h1>Notícia do dia</h1>${x ? corpo(x) : !ia.temChave() ? `${faisca('min(170px,44vw)')}<p class="bolha">Para eu ler as notícias e explicar para você, preciso da chave do Gemini.</p><button class="btn" data-a="ir:ajustes">Colocar a chave</button>` : erroNot ? `${faisca('min(170px,44vw)')}<p class="bolha" role="alert">${esc(erroNot)}</p><button class="btn" data-a="denovo">Tentar de novo</button>` : `${faisca('min(190px,48vw)')}<p class="bolha" role="status">Estou lendo as notícias de hoje para você...</p>`}
+  tela(`<h1>Notícia do dia</h1>${x ? corpo(x) : !ia.temChave() ? `${faisca('min(170px,44vw)')}<p class="bolha">Para eu ler as notícias e explicar para você, preciso da chave do Gemini.</p><button class="btn" data-a="ir:ajustes">Ver a minha chave</button>` : erroNot ? `${faisca('min(170px,44vw)')}<p class="bolha" role="alert">${esc(erroNot)}</p><button class="btn" data-a="denovo">Tentar de novo</button>` : `${faisca('min(190px,48vw)')}<p class="bolha" role="status">Estou lendo as notícias de hoje para você...</p>`}
   ${velhas.length ? `<p class="rot">Dias anteriores</p><div class="pilha">${velhas.map(k => `<button class="op" style="text-align:left" data-a="ver:${esc(k)}">${esc(E().noticias[k].titulo)}<br><span class="s">${dataBR(k)}</span></button>`).join('')}</div>` : ''}`,
   { denovo: () => { erroNot = ''; noticia(); }, ver: k => abrir(corpo(E().noticias[k])) }, novo !== false);
   if (!x && ia.temChave() && !erroNot) buscarNoticia();
@@ -200,19 +203,45 @@ function terminar() {
   <div class="pe">${!k && n <= ULTIMA ? bot('jogar:' + n, 'Ir para a aula', 'btn') : ''}${bot('ir:' + (k ? 'pote' : 'hoje'), k ? 'Guardar no potinho' : 'Voltar ao jardim', 'btn ' + (!k && n <= ULTIMA ? 'claro' : ''))}</div></div>`, { ir, jogar: x => iniciar(+x) });
 }
 
+// ---------- chave do Gemini ----------
+const SITE_CHAVE = 'https://aistudio.google.com/apikey';
+const SENHA = '<label class="campo">Senha da conta<input id="senha2" type="password" autocomplete="current-password" required></label>';
+const APAGAR = bot('semchave', 'Apagar a chave', 'btn claro men'), GUIA = bot('guia', 'Como crio a minha?', 'btn men');
+const confirmaSenha = () => `<form id="fs" class="pilha">${SENHA}<p id="ek" class="erro" role="alert"></p><button class="btn men">Confirmar</button></form>`;
+const colar = () => `<form id="fk" class="pilha"><label class="campo">Cole a chave aqui<input id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>${cofre.temSegredo() ? '' : SENHA}<p id="ek" class="erro" role="alert"></p><button class="btn claro men">Salvar chave</button></form>`;
+function cartaoChave() {
+  const s = cofre.situacao(), resta = `Restam ${ia.restam()} de ${ia.LIMITE} conversas hoje.`;
+  if (s === 'pronta') return `<p class="bom">Chave ligada à sua conta!</p><p class="s">${resta} Ela fica trancada com a sua senha e volta sozinha quando você entra, até em outro celular.</p>${APAGAR}`;
+  if (s === 'solta') return `<p class="bom">A chave está funcionando.</p><p class="s">${resta} Falta um passo: confirme a senha para eu trancar a chave e ligar à sua conta. É só uma vez.</p>${confirmaSenha()}${APAGAR}`;
+  if (s === 'trancada') return `<p class="s">A sua chave está guardada na conta. Confirme a senha para usar neste aparelho.</p>${confirmaSenha()}${APAGAR}`;
+  if (s === 'perdida') return `<p class="s">A sua senha mudou, e a chave guardada não abre com a nova. É uma proteção. Cole a chave outra vez ou crie outra, é grátis.</p>${GUIA}${colar()}`;
+  return `<p class="s">É ela que me deixa conversar, corrigir e contar as notícias. É uma chave grátis do Google, só sua.</p>${GUIA}${colar()}`;
+}
+function guiaChave() {
+  const passo = (n, t, x) => `<li><i>${n}</i><div><b>${t}</b><br><span class="s">${x}</span></div></li>`;
+  abrir(`<h2>Criar a minha chave</h2><p>A chave é uma senha comprida que o Google dá de graça. Não precisa de cartão.</p><ol class="guia">
+  ${passo(1, 'Abra o site do Google', 'Toque no botão amarelo aqui embaixo e entre com o seu Gmail.')}
+  ${passo(2, 'Aceite os termos', 'Só aparece na primeira vez. O Google pode já deixar uma chave pronta para você.')}
+  ${passo(3, 'Toque em Criar chave', 'O botão é Criar chave de API ou, em inglês, Create API key. Se pedir um nome, escreva Faísca.')}
+  ${passo(4, 'Copie a chave', 'Toque no botão de copiar, para vir inteira.')}
+  ${passo(5, 'Volte e cole aqui', 'Cole em "Cole a chave aqui" e toque em Salvar chave.')}</ol>
+  <section class="card"><b>Cuide dela como uma senha</b><p class="s">Não mande para ninguém, nem por mensagem. Se o site oferecer plano pago, faturamento ou pedir cartão, não aceite. A parte grátis basta.</p></section>
+  <a class="btn elo" href="${SITE_CHAVE}" target="_blank" rel="noopener noreferrer">Abrir o site do Google</a>`, {}, 'Já tenho a chave');
+}
+
 // ---------- ajustes ----------
 function ajustes(novo) {
   const c = nuvem.conta(); if (!c) return entrada();
-  const pas = !ia.temChave() && ia.chaveDoPassinho(c.email);
   pintar(`<div class="tela"><main class="rola"><div class="topo"><h1>Ajustes</h1><button class="x" data-a="volta" aria-label="Fechar ajustes">${X}</button></div>
   <section class="card pilha"><h2>Sua conta</h2><p style="overflow-wrap:anywhere">${esc(c.email)}</p><p class="s" id="sit" role="status">${esc(nuvem.situacao())}</p>${bot('sinc', 'Salvar agora', 'btn men')}${bot('sair', 'Sair da conta', 'btn claro men')}</section>
-  <section class="card pilha"><h2>Chave do Gemini</h2>${ia.temChave() ? `<p class="bom">Chave salva!</p><p class="s">Restam ${ia.restam()} de ${ia.LIMITE} conversas hoje. Ela fica só neste aparelho.</p>${bot('semchave', 'Tirar a chave', 'btn claro men')}` : `<p class="s">É ela que me deixa conversar, corrigir e contar as notícias. Fica só neste aparelho.</p>${pas ? bot('mesma', 'Usar a chave do Passinho', 'btn men') : ''}<form id="fk" class="pilha"><label class="campo">Cole a chave aqui<input id="chave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><p id="ek" class="erro" role="alert"></p><button class="btn ${pas ? 'claro men' : ''}">Salvar chave</button></form><a class="link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Criar a chave no Google</a>`}</section>
+  <section class="card pilha"><h2>Chave do Gemini</h2>${cartaoChave()}</section>
   <section class="card"><form id="fn" class="pilha"><h2>Seu nome</h2><input id="n1" maxlength="24" value="${esc(E().nome)}" aria-label="Seu nome"><button class="btn claro men">Salvar nome</button><p id="en" class="bom" role="status"></p></form></section><p class="s" style="text-align:center">Faísca ${VERSAO}</p></main></div>`, {
     volta: abrirApp, sinc: () => { nuvem.sincronizar(); if ($('#sit')) $('#sit').textContent = nuvem.situacao(); },
-    sair: () => abrir(`<h2>Sair da conta?</h2><p>Seu progresso fica guardado na nuvem. A chave do Gemini fica neste aparelho e volta sozinha quando você entrar de novo.</p><p id="es" class="erro" role="alert"></p>${bot('sim', 'Sair e limpar', 'btn')}`, { sim: async (_, b) => { b.disabled = true; b.textContent = 'Guardando tudo...'; try { await nuvem.sair(); entrada(); } catch (x) { if (b.isConnected) { $('#es').textContent = x.message; b.disabled = false; b.textContent = 'Sair e limpar'; } } } }, 'Ficar'), semchave: () => { ia.tirarChave(); ajustes(); },
-    mesma: async (_, b) => { b.disabled = true; b.textContent = 'Um momento...'; try { await ia.salvarChave(pas); erroNot = ''; ajustes(); } catch (e) { $('#ek').textContent = e.message; b.disabled = false; b.textContent = 'Usar a chave do Passinho'; } } }, novo !== false);
+    sair: () => abrir(`<h2>Sair da conta?</h2><p>Eu guardo tudo na sua conta e limpo este aparelho. Quando você entrar de novo, volta tudo.</p><p id="es" class="erro" role="alert"></p>${bot('sim', 'Sair da conta', 'btn')}`, { sim: async (_, b) => { b.disabled = true; b.textContent = 'Guardando tudo...'; try { await nuvem.sair(); entrada(); } catch (x) { if (b.isConnected) { $('#es').textContent = x.message; b.disabled = false; b.textContent = 'Sair da conta'; } } } }, 'Ficar'), guia: guiaChave,
+    semchave: () => abrir(`<h2>Apagar a chave?</h2><p>Ela sai da sua conta e de todos os seus aparelhos. Para conversar com a IA de novo, você vai precisar colar uma chave.</p>${bot('sim', 'Apagar a chave', 'btn')}`, { sim: () => { ia.tirarChave(); fechar(); ajustes(); } }, 'Ficar com ela') }, novo !== false);
   const ligar = (id, f, el) => { const x = $(id); if (x) x.onsubmit = async ev => { ev.preventDefault(); const b = x.querySelector('button'), t = b.textContent; b.disabled = true; b.textContent = 'Um momento...'; if (el) $(el).textContent = ''; try { await f(); } catch (e) { if (el && $(el)) $(el).textContent = e.message; } if (b.isConnected) { b.disabled = false; b.textContent = t; } }; };
-  ligar('#fk', async () => { await ia.salvarChave($('#chave').value); erroNot = ''; ajustes(); }, '#ek');
+  ligar('#fk', async () => { const k = $('#chave').value; if (!cofre.temSegredo()) await nuvem.confirmar($('#senha2').value); if (!cofre.temSegredo()) throw new Error('Este aparelho não conseguiu trancar a chave. Feche o app, abra de novo e tente outra vez.'); await ia.salvarChave(k); erroNot = ''; ajustes(); }, '#ek');
+  ligar('#fs', async () => { await nuvem.confirmar($('#senha2').value); erroNot = ''; if (cofre.situacao() === 'solta') throw new Error('Este aparelho não conseguiu trancar a chave. Ela continua funcionando. Feche o app, abra de novo e tente outra vez.'); ajustes(); }, '#ek');
   ligar('#fn', async () => { const n = $('#n1').value.trim(); if (n) { Object.assign(E(), { nome: n, tsNome: Date.now() }); salvar(); $('#en').textContent = 'Nome salvo!'; } });
 }
 
@@ -222,12 +251,14 @@ nuvem.aoSincronizar(novo => {
   const s = $('#sit'); if (s) s.textContent = nuvem.situacao();
   if (S || folha.innerHTML || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) return;
   if (novo && E().nome && app.querySelector('.nav')) aba === 'hoje' ? hoje(false) : aba === 'noticia' ? noticia(false) : TELAS[aba]?.();
+  else if (novo && aba === 'ajustes') ajustes(false);
 });
 const vv = window.visualViewport;
 if (vv) vv.addEventListener('resize', () => { const k = innerHeight - vv.height > 120; document.documentElement.style.setProperty('--alt', k ? vv.height + 'px' : '100dvh'); if (k) { scrollTo(0, 0); document.activeElement?.scrollIntoView?.({ block: 'center' }); } });
 addEventListener('pagehide', guardar);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !S && !folha.innerHTML && aba === 'hoje' && nuvem.conta() && E().nome && app.querySelector('.nav')) hoje(false); });
 document.fonts?.ready.then(() => caber(app));
+await cofre.carregar();
 abrirApp();
 if (nuvem.conta()) nuvem.sincronizar();
 // saiu ou trocou de conta em outra aba: recarrega esta também

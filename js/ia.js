@@ -1,29 +1,27 @@
 // Conversa com o Gemini usando a chave da dona do app.
-// A chave fica só neste aparelho: não vai para o código, para o progresso nem para a nuvem.
+// A chave fica no cofre (cofre.js): criptografada e ligada à conta. Nunca vai para o código.
+import * as cofre from './cofre.js';
 import { dia, naVida } from './estado.js';
-const K = 'faisca.gemini', KM = 'faisca.gemini.modelos', KU = 'faisca.gemini.uso';
+const KM = 'faisca.gemini.modelos', KU = 'faisca.gemini.uso';
 const BASE = 'https://generativelanguage.googleapis.com/v1beta';
 export const LIMITE = 40;
 const ler = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 const por = (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} };
-export const temChave = () => !!ler(K);
-// O Passinho mora no mesmo endereço: se a chave dele estiver neste aparelho, dá para usar a mesma com um toque.
-// Só aparece se o Passinho estiver aberto na mesma conta: uma pessoa não usa a chave da outra.
-export const chaveDoPassinho = email => { try { return JSON.parse(ler('passinho.nuvem')).email === email ? ler('passinho.gemini') : ''; } catch { return ''; } };
-export const tirarChave = () => { por(K, ''); por(KM, ''); };
+export const temChave = () => !!cofre.chave();
+export const tirarChave = () => { cofre.apagarChave(); por(KM, ''); };
 const uso = () => { try { const u = JSON.parse(ler(KU)); if (u.d === dia()) return u.n; } catch {} return 0; };
 export const restam = () => Math.max(0, LIMITE - uso());
 
 function explicar(s, m) {
-  if ((s === 400 && /key/i.test(m)) || s === 401) return 'A chave não funcionou. Confira se copiou inteira.';
-  if (s === 403) return 'Esta chave não tem permissão. Crie outra no Google AI Studio.';
-  if (s === 429) return 'A cota grátis do Gemini acabou por agora. Tente de novo mais tarde.';
+  if ((s === 400 && /key/i.test(m)) || s === 401) return 'O Google não aceitou a chave. Confira se copiou inteira ou crie outra em "Como crio a minha?", nos Ajustes.';
+  if (s === 403) return 'O Google bloqueou esta chave. Crie outra em "Como crio a minha?", nos Ajustes.';
+  if (s === 429) return 'As conversas grátis do Google acabaram por agora. Espere um pouco ou volte amanhã. Não precisa pagar nada.';
   return 'O Gemini não respondeu agora. Tente de novo em alguns minutos.';
 }
 async function pedir(chave, caminho, corpo) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), 30000), v = naVida(); let r;
   try { r = await fetch(BASE + caminho, { method: corpo ? 'POST' : 'GET', signal: c.signal, headers: { 'x-goog-api-key': chave, ...(corpo && { 'Content-Type': 'application/json' }) }, body: corpo && JSON.stringify(corpo) }); }
-  catch { throw Object.assign(new Error(navigator.onLine === false ? 'A IA precisa de internet.' : 'O Gemini demorou demais. Tente de novo.'), { status: 0 }); }
+  catch { throw Object.assign(new Error(navigator.onLine === false ? 'Você está sem internet. Conecte e tente de novo.' : 'O Gemini demorou demais. Tente de novo.'), { status: 0 }); }
   finally { clearTimeout(t); }
   const j = await r.json().catch(() => ({}));
   if (v !== naVida()) throw new Error('Você saiu da conta.');
@@ -37,10 +35,10 @@ async function modelos(chave) {
   const v = n => Number((n.match(/gemini-(\d+(?:\.\d+)?)/) || [0, 0])[1]);
   const exatos = nomes.filter(n => /^gemini-[\d.]+-flash(-lite)?$/.test(n)).sort((a, b) => v(b) - v(a));
   const lista = [...new Set(['gemini-flash-latest', 'gemini-flash-lite-latest'].filter(n => nomes.includes(n)).concat(exatos))].slice(0, 5);
-  if (!lista.length) throw new Error('Sua chave não tem um modelo de texto liberado.');
+  if (!lista.length) throw new Error('Esta chave não conversa por texto. Crie outra em "Como crio a minha?", nos Ajustes.');
   por(KM, JSON.stringify(lista)); return lista;
 }
-export async function salvarChave(k) { k = k.trim(); if (k.length < 20 || /\s/.test(k)) throw new Error('Isso não parece uma chave. Copie de novo, inteira.'); por(KM, ''); await modelos(k); por(K, k); }
+export async function salvarChave(k) { k = k.trim(); if (k.length < 20 || /\s/.test(k)) throw new Error('Isso não parece uma chave. Volte ao site do Google, toque em copiar e cole aqui de novo.'); por(KM, ''); await modelos(k); await cofre.guardar(k); }
 
 // A dona do app não quer ler "a gente" nem "gente": o pedido avisa e, se escapar, a resposta é refeita uma vez.
 const REGRA = '\nRegra de escrita: nunca use a palavra "gente", nem "a gente". Escreva "nós", "pessoas" ou "todos", com o verbo certo.';
@@ -51,7 +49,7 @@ async function gerar(sistema, conteudo, json) {
 }
 async function umaVez(sistema, conteudo, json) {
   if (!restam()) throw new Error('Você já usou as 40 conversas de hoje. Amanhã tem mais!');
-  const chave = ler(K); let falha;
+  const chave = cofre.chave(); let falha;
   for (const m of await modelos(chave)) {
     try {
       const j = await pedir(chave, `/models/${m}:generateContent`, { systemInstruction: { parts: [{ text: sistema }] }, contents: [{ role: 'user', parts: [{ text: conteudo }] }], ...(json && { generationConfig: { responseMimeType: 'application/json' } }) });

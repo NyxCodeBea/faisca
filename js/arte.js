@@ -1,7 +1,7 @@
 // Desenhos do Faísca, todos em SVG.
 const L='stroke="#5C4033" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
 const flor=(x,y,k,c,m='#FFCD5C')=>`<g transform="translate(${x} ${y}) scale(${k})"><g fill="${c}" ${L}>${[0,72,144,216,288].map(a=>`<circle cy="-11" r="9" transform="rotate(${a})"/>`).join('')}</g><g fill="${c}">${[0,72,144,216,288].map(a=>`<circle cy="-9" r="8" transform="rotate(${a})"/>`).join('')}</g><circle r="6.5" fill="${m}"/></g>`;
-const faisca=(w,b=1)=>`<svg class="voa meio" width="${w}" viewBox="0 0 200 200" role="img" aria-label="Faísca, a vaga-lume">
+const faisca=(w,b=1)=>`<svg class="voa meio" style="width:${typeof w === 'number' ? w + 'px' : w}" viewBox="0 0 200 200" role="img" aria-label="Faísca, a vaga-lume">
 <circle cx="100" cy="158" r="${38+b*20}" fill="#FFE27A" opacity=".4"/>
 <path d="M72 134C44 100 10 116 20 142c8 18 36 18 54 6zM128 134c28-34 62-18 52 8-8 18-36 18-54 6z" fill="#E4F4F6" ${L}/>
 <path d="M70 138c0-20 60-20 60 0 2 32-12 50-30 50s-32-18-30-50z" fill="#FFD766" ${L}/><path d="M74 158q26 9 52 0M82 174q18 6 36 0" stroke="#EBA92F" stroke-width="5" fill="none" stroke-linecap="round"/>
