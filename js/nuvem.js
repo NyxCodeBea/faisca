@@ -45,7 +45,7 @@ export async function entrar(email, senha) {
   if (dono() && dono() !== id) { limpar(); mudou = 0; sess = null; }
   virarDono(id); abrirSessao(j); await sincronizar();
 }
-// Sair de verdade: primeiro garante que tudo subiu, depois apaga o progresso e a chave deste aparelho.
+// Sair de verdade: primeiro garante que tudo subiu, depois apaga o progresso deste aparelho (a chave do Gemini fica guardada).
 export async function sair() {
   clearTimeout(relogio); if (rodando) await rodando; await sincronizar(); clearTimeout(relogio);
   if (!sess) throw new Error('Entre de novo na sua conta.'); // acesso venceu: trava, mas não apaga nada

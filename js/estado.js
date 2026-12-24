@@ -13,12 +13,24 @@ let meu = lerDono(), vida = 0;
 export const dono = () => meu;
 export const donoMudou = () => lerDono() !== meu;
 export const naVida = () => vida; // muda quando o aparelho é limpo: respostas atrasadas de antes são descartadas
-export function virarDono(id) { meu = id; try { localStorage.setItem(DONO, id); } catch {} }
+// A chave do Gemini nunca se perde ao sair: fica guardada com o número da conta e só volta quando a mesma conta entra.
+const CHAVE = 'faisca.gemini', COFRE = 'faisca.guardada.';
+export function virarDono(id) {
+  meu = id;
+  try {
+    localStorage.setItem(DONO, id);
+    const g = id && localStorage.getItem(COFRE + id);
+    if (g) { if (!localStorage.getItem(CHAVE)) localStorage.setItem(CHAVE, g); localStorage.removeItem(COFRE + id); }
+  } catch {}
+}
 function gravar() { if (donoMudou()) return void (salvou = false); try { localStorage.setItem(K, JSON.stringify(st)); salvou = true; } catch { salvou = false; } }
-// Apaga tudo o que é do Faísca neste aparelho, e só dele: os outros apps ficam no mesmo endereço.
+// Apaga o progresso do Faísca neste aparelho, e só dele: os outros apps ficam no mesmo endereço. A chave do Gemini fica guardada.
 export function limpar() {
-  st = vazio(); vida++; meu = '';
-  try { Object.keys(localStorage).filter(k => k.startsWith('faisca.')).forEach(k => localStorage.removeItem(k)); } catch {}
+  const id = meu; st = vazio(); vida++; meu = '';
+  try {
+    const g = localStorage.getItem(CHAVE); if (g && id) localStorage.setItem(COFRE + id, g);
+    Object.keys(localStorage).filter(k => k.startsWith('faisca.') && !k.startsWith(COFRE)).forEach(k => localStorage.removeItem(k));
+  } catch {}
 }
 export function salvar() { gravar(); ouvintes.forEach(f => f()); }
 export function trocar(novo) { st = { ...vazio(), ...novo }; gravar(); }
