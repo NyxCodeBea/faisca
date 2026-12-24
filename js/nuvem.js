@@ -57,17 +57,24 @@ export async function confirmar(senha) {
   try { await entrar(sess.email, senha); } catch (e) { throw /^E-mail ou senha/.test(e.message) ? new Error('Senha errada. É a mesma que você usa para entrar no app.') : e; }
 }
 // Sair: primeiro garante que tudo subiu, depois apaga tudo deste aparelho. Ao entrar de novo, volta tudo, até a chave.
-// Exceção: chave antiga, ainda sem criptografia, não subiu e fica separada até o próximo login (ver virarDono).
+// Chave antiga, ainda sem criptografia, não subiu: a tela pede a senha antes, para ligar a chave à conta.
 export async function sair() {
   clearTimeout(relogio); if (rodando) await rodando; await sincronizar(); clearTimeout(relogio);
   if (!sess) throw new Error('Entre de novo na sua conta.'); // acesso venceu: trava, mas não apaga nada
   if (aviso || mudou) throw new Error('Preciso de internet para guardar tudo antes de sair. Tente de novo daqui a pouco.');
+  if (cofre.situacao() === 'solta') throw new Error('Confirme a senha para guardar a sua chave antes de sair.');
   const a = sess.a; sess = null; guardar(); limpar(); visto = ''; await cofre.esvaziar();
   pedir('/auth/v1/logout?scope=local', { method: 'POST', headers: { Authorization: 'Bearer ' + a } }).catch(() => {});
 }
 // A senha é a mesma do Traço, e é lá que a senha nova é criada.
 export async function esqueci(email) { await pedir('/auth/v1/recover?redirect_to=' + encodeURIComponent('https://nyxcodebea.github.io/traco/'), { method: 'POST', body: JSON.stringify({ email: email.trim() }) }); }
 
+// Pergunta à nuvem se o acesso ainda vale. Se foi cancelado, a renovação é recusada e o app trava, sem apagar nada.
+async function conferir() {
+  const a = await ficha(), r = await pedir('/auth/v1/user', { headers: { Authorization: 'Bearer ' + a } });
+  if (r.status !== 401 && r.status !== 403) return a;
+  sess.exp = 0; return ficha();
+}
 // Grava só se a nuvem ainda estiver como este aparelho viu por último: um aparelho nunca passa por cima do que outro salvou.
 let visto = '';
 async function enviar(a, keepalive) {
@@ -85,7 +92,7 @@ export function sincronizar() {
     let novo = false;
     try {
       for (let vez = 1; ; vez++) {
-        const a = await ficha();
+        const a = await (vez === 1 ? conferir() : ficha());
         const r = await pedir(TAB + '?select=data,updated_at', { headers: { Authorization: 'Bearer ' + a } });
         if (!r.ok) throw new Error('busca ' + r.status);
         const linha = (await r.json())[0], la = linha?.data; visto = linha?.updated_at || '';

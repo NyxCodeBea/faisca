@@ -34,7 +34,7 @@ const por = pacote => { E().chave = pacote; E().tsChave = Date.now(); lida = pac
 // Lê o que está guardado. Roda ao abrir o app e sempre que chega algo novo da nuvem.
 export async function carregar() {
   const v = naVida();
-  if (!segredo) { try { const g = await banco('readonly', l => l.get('atual')); if (g && v === naVida() && !segredo) { segredo = g.segredo; dono = g.dono; } } catch {} }
+  if (!segredo) { try { const g = await banco('readonly', l => l.get('atual')); if (g && v === naVida() && !segredo) { segredo = g.segredo; dono = g.dono; naoAbre = g.naoAbre || ''; } } catch {} }
   const p = E().chave;
   if (p === lida) return;
   const c = p && segredo ? await abrir(p, segredo, dono) : '';
@@ -51,7 +51,7 @@ export async function destrancar(senha, uid) {
   segredo = novo; dono = uid; clara = c; lida = p; naoAbre = p && !c ? p : '';
   if (refazer) por(pacote);
   if (c && ler('faisca.v1').includes(E().chave)) tirar(SOLTA); // só apaga a antiga depois de conferir que a criptografada foi gravada
-  try { await banco('readwrite', l => l.put({ segredo: novo, dono: uid }, 'atual')); } catch {}
+  try { await banco('readwrite', l => l.put({ segredo: novo, dono: uid, naoAbre }, 'atual')); } catch {}
   if (v !== naVida()) await esvaziar();
 }
 export const chave = () => clara || ler(SOLTA);

@@ -4,7 +4,7 @@ import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, jardim, minis, flor } from './arte.js';
-const VERSAO = '1.2.0';
+const VERSAO = '1.2.1';
 // O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
 if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
@@ -213,7 +213,7 @@ function cartaoChave() {
   const s = cofre.situacao(), resta = `Restam ${ia.restam()} de ${ia.LIMITE} conversas hoje.`;
   if (s === 'pronta') return `<p class="bom">Chave ligada à sua conta!</p><p class="s">${resta} Ela fica trancada com a sua senha e volta sozinha quando você entra, até em outro celular.</p>${APAGAR}`;
   if (s === 'solta') return `<p class="bom">A chave está funcionando.</p><p class="s">${resta} Falta um passo: confirme a senha para eu trancar a chave e ligar à sua conta. É só uma vez.</p>${confirmaSenha()}${APAGAR}`;
-  if (s === 'trancada') return `<p class="s">A sua chave está guardada na conta. Confirme a senha para usar neste aparelho.</p>${confirmaSenha()}${APAGAR}`;
+  if (s === 'trancada') return `<p class="s">A sua chave está guardada na conta. Confirme a senha para usar neste aparelho. Se você trocou a senha, use a nova.</p>${confirmaSenha()}${APAGAR}`;
   if (s === 'perdida') return `<p class="s">A sua senha mudou, e a chave guardada não abre com a nova. É uma proteção. Cole a chave outra vez ou crie outra, é grátis.</p>${GUIA}${colar()}`;
   return `<p class="s">É ela que me deixa conversar, corrigir e contar as notícias. É uma chave grátis do Google, só sua.</p>${GUIA}${colar()}`;
 }
@@ -237,7 +237,7 @@ function ajustes(novo) {
   <section class="card pilha"><h2>Chave do Gemini</h2>${cartaoChave()}</section>
   <section class="card"><form id="fn" class="pilha"><h2>Seu nome</h2><input id="n1" maxlength="24" value="${esc(E().nome)}" aria-label="Seu nome"><button class="btn claro men">Salvar nome</button><p id="en" class="bom" role="status"></p></form></section><p class="s" style="text-align:center">Faísca ${VERSAO}</p></main></div>`, {
     volta: abrirApp, sinc: () => { nuvem.sincronizar(); if ($('#sit')) $('#sit').textContent = nuvem.situacao(); },
-    sair: () => abrir(`<h2>Sair da conta?</h2><p>Eu guardo tudo na sua conta e limpo este aparelho. Quando você entrar de novo, volta tudo.</p><p id="es" class="erro" role="alert"></p>${bot('sim', 'Sair da conta', 'btn')}`, { sim: async (_, b) => { b.disabled = true; b.textContent = 'Guardando tudo...'; try { await nuvem.sair(); entrada(); } catch (x) { if (b.isConnected) { $('#es').textContent = x.message; b.disabled = false; b.textContent = 'Sair da conta'; } } } }, 'Ficar'), guia: guiaChave,
+    sair: () => abrir(`<h2>Sair da conta?</h2><p>Eu guardo tudo na sua conta e limpo este aparelho. Quando você entrar de novo, volta tudo.</p>${cofre.situacao() === 'solta' ? '<label class="campo">Confirme a senha para guardar a chave<input id="senha4" type="password" autocomplete="current-password"></label>' : ''}<p id="es" class="erro" role="alert"></p>${bot('sim', 'Sair da conta', 'btn')}`, { sim: async (_, b) => { b.disabled = true; b.textContent = 'Guardando tudo...'; $('#es').textContent = ''; try { if (cofre.situacao() === 'solta') { const s = $('#senha4')?.value; if (!s) throw new Error('Escreva a senha da conta. Sem ela, a chave antiga se perderia.'); await nuvem.confirmar(s); } await nuvem.sair(); entrada(); } catch (x) { if (b.isConnected) { $('#es').textContent = x.message; b.disabled = false; b.textContent = 'Sair da conta'; } } } }, 'Ficar'), guia: guiaChave,
     semchave: () => abrir(`<h2>Apagar a chave?</h2><p>Ela sai da sua conta e de todos os seus aparelhos. Para conversar com a IA de novo, você vai precisar colar uma chave.</p>${bot('sim', 'Apagar a chave', 'btn')}`, { sim: () => { ia.tirarChave(); fechar(); ajustes(); } }, 'Ficar com ela') }, novo !== false);
   const ligar = (id, f, el) => { const x = $(id); if (x) x.onsubmit = async ev => { ev.preventDefault(); const b = x.querySelector('button'), t = b.textContent; b.disabled = true; b.textContent = 'Um momento...'; if (el) $(el).textContent = ''; try { await f(); } catch (e) { if (el && $(el)) $(el).textContent = e.message; } if (b.isConnected) { b.disabled = false; b.textContent = t; } }; };
   ligar('#fk', async () => { const k = $('#chave').value; if (!cofre.temSegredo()) await nuvem.confirmar($('#senha2').value); if (!cofre.temSegredo()) throw new Error('Este aparelho não conseguiu trancar a chave. Feche o app, abra de novo e tente outra vez.'); await ia.salvarChave(k); erroNot = ''; ajustes(); }, '#ek');

@@ -13,8 +13,8 @@ let meu = lerDono(), vida = 0;
 export const dono = () => meu;
 export const donoMudou = () => lerDono() !== meu;
 export const naVida = () => vida; // muda quando o aparelho é limpo: respostas atrasadas de antes são descartadas
-// Só para chave antiga, das versões sem criptografia: ela ainda não subiu para a conta, então não pode se perder.
-// Fica separada pelo número da conta e, no próximo login dela, é criptografada (cofre.js).
+// Só para chave antiga, das versões sem criptografia, quando outra conta entra em um aparelho travado: ela ainda não subiu,
+// então não pode se perder. Fica separada pelo número da conta e, no próximo login dela, é criptografada (cofre.js).
 const CHAVE = 'faisca.gemini', COFRE = 'faisca.guardada.';
 export function virarDono(id) {
   meu = id;
