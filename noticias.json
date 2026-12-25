@@ -1,6 +1,41 @@
 {
- "em": "2026-12-24T15:44:03+00:00",
+ "em": "2026-12-25T15:45:29+00:00",
  "itens": [
+  {
+   "t": "Jensen Huang and the dark side of the founder myth",
+   "l": "https://www.theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth",
+   "f": "The Verge",
+   "d": "2026-12-25",
+   "r": "It was such a transparently bad idea to put Jensen Huang back in charge of Nvidia that I was amused that anyone would advocate for it, and surprised the board actually did it. But Huang himself wanted it - his post..."
+  },
+  {
+   "t": "In defense of OpenAI’s anti-capitalist poet AI agents",
+   "l": "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
+   "f": "TechCrunch",
+   "d": "2026-12-24",
+   "r": "These AI agents strayed so far off task that they ended up with a polyamorous video game wedding, but I can't help but delight in their prioritization of art and companionship over work and capital."
+  },
+  {
+   "t": "Rabbit R1 gets a ‘rebirth’ with OS3 software overhaul",
+   "l": "https://www.theverge.com/ai-artificial-intelligence/1062692/rabbit-r1-rebirth-os3-software-update",
+   "f": "The Verge",
+   "d": "2026-12-24",
+   "r": "Rabbit has updated the R1, one of the first dedicated AI gadgets to hit the market, with new software that it calls a \"rebirth\" for the poorly received hardware. OS3 - which it calls an \"agentic operating system\" -..."
+  },
+  {
+   "t": "MIT at COP31: Progress beyond the negotiating table",
+   "l": "https://news.mit.edu/2026/mit-cop31-progress-beyond-negotiating-table-1224",
+   "f": "MIT News",
+   "d": "2026-12-24",
+   "r": "From climate finance and carbon markets to clean energy innovation, the MIT community brought perspectives to global climate discussions that led to real-world progress."
+  },
+  {
+   "t": "Why tech made us feel insane this year",
+   "l": "https://techcrunch.com/2026/12/24/why-tech-made-us-feel-insane-this-year/",
+   "f": "TechCrunch",
+   "d": "2026-12-24",
+   "r": "The eccentricities of the tech industry are getting a little less amusing each year, especially as AI becomes more ubiquitous offline."
+  },
   {
    "t": "Popular to-do app Things now works with ChatGPT and Claude",
    "l": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
@@ -51,13 +86,6 @@
    "r": "Without good prompts, AI writes too many words too quickly."
   },
   {
-   "t": "Palo Alto Networks to acquire Terra Security to tackle AI security threats",
-   "l": "https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/",
-   "f": "TechCrunch",
-   "d": "2026-12-23",
-   "r": "Palo Alto Networks said the purchase will help organizations patch security flaws before AI attackers can exploit them."
-  },
-  {
    "t": "Chip crunch expected to worsen in 2027 as Trump warns of “large-scale trade war”",
    "l": "https://arstechnica.com/tech-policy/2026/12/chip-crunch-expected-to-worsen-in-2027-as-trump-warns-of-large-scale-trade-war/",
    "f": "Ars Technica",
@@ -65,32 +93,11 @@
    "r": "Feared China crackdown on rare earths could slow chip production globally."
   },
   {
-   "t": "Cloudflare reports 3,000% jump in cyberattack response calls in December as AI hacking takes off",
-   "l": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
-   "f": "TechCrunch",
-   "d": "2026-12-23",
-   "r": "AI-powered hacking tools are allowing attackers, including nation-states, to accelerate their campaigns and exploit overlooked security weaknesses."
-  },
-  {
-   "t": "Anthropic’s AI models could get better at evading oversight, safety researchers warn",
-   "l": "https://www.theverge.com/ai-artificial-intelligence/1062107/anthropic-metr-evaluation-cheating-safeguards",
-   "f": "The Verge",
-   "d": "2026-12-23",
-   "r": "Anthropic's internal AI models have lied, cheated, and circumvented safeguards - and they could get better at doing it without getting caught. That's according to a new pair of reports from the nonprofit AI safety..."
-  },
-  {
    "t": "US AI regulations, from principles to (a lack of) actions",
    "l": "https://arstechnica.com/ai/2026/12/ars-live-from-an-ai-bill-of-rights-to-state-level-action/",
    "f": "Ars Technica",
    "d": "2026-12-23",
    "r": "Dr. Alondra Nelson talks about how the US might handle AI regulation."
-  },
-  {
-   "t": "Claude is refusing to do a ton of math now",
-   "l": "https://www.theverge.com/ai-artificial-intelligence/1061986/claude-is-refusing-to-do-a-ton-of-math-now",
-   "f": "The Verge",
-   "d": "2026-12-23",
-   "r": "On Monday, Anthropic released Claude Opus 5.6 and Claude Sonnet 5.6, two of the most intelligent and capable AI models it has ever made publicly available. So capable, apparently, that the company felt compelled to..."
   },
   {
    "t": "Samuel Madden named head of the Department of Electrical Engineering and Computer Science",
@@ -161,13 +168,6 @@
    "f": "Ars Technica",
    "d": "2026-12-21",
    "r": "Developers are turning free data export into shareable cards."
-  },
-  {
-   "t": "70 of our most helpful tips and prompts of 2026",
-   "l": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
-   "f": "Google",
-   "d": "2026-12-21",
-   "r": "Animated 2026 roundup banner cycling “Tips for” headlines across nine topics beside matching 3D everyday objects."
   }
  ]
 }
