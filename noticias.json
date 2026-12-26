@@ -1,6 +1,13 @@
 {
- "em": "2026-12-25T15:45:29+00:00",
+ "em": "2026-12-26T14:55:41+00:00",
  "itens": [
+  {
+   "t": "2026 was the year AI pace-quitting became a thing",
+   "l": "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
+   "f": "TechCrunch",
+   "d": "2026-12-25",
+   "r": "Forget rage-quitting — AI researchers are pace-quitting over fears that development is outstripping safety, fueling a growing push for regulation that could reshape the race toward superintelligence in 2027 and beyond."
+  },
   {
    "t": "Jensen Huang and the dark side of the founder myth",
    "l": "https://www.theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth",
@@ -72,13 +79,6 @@
    "r": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X."
   },
   {
-   "t": "Inside Anthropic, AI agents run the show and humans try to catch up",
-   "l": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
-   "f": "TechCrunch",
-   "d": "2026-12-23",
-   "r": "Anthropic, the first publicly traded AI company, is operated by tens of thousands of agents while humans struggle to catch up, according to employees and two new reports from independent researchers embedded inside the..."
-  },
-  {
    "t": "\"Avoid Americanisms\": Drowning in AI complaints, UK judge suggests better prompts",
    "l": "https://arstechnica.com/ai/2026/12/avoid-americanisms-drowning-in-ai-complaints-uk-judge-suggests-better-prompts/",
    "f": "Ars Technica",
@@ -142,6 +142,13 @@
    "r": "Congress calls it the “strongest package of export controls of all time.” China calls it \"coercion.\""
   },
   {
+   "t": "Bringing real-time security oversight to AI agents",
+   "l": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+   "f": "Google DeepMind",
+   "d": "2026-12-22",
+   "r": "An early assessment of Google DeepMind’s built-in security oversight agent."
+  },
+  {
    "t": "An update on OpenAI’s approach to safety cases",
    "l": "https://openai.com/index/openai-safety-cases-update",
    "f": "OpenAI",
@@ -161,13 +168,6 @@
    "f": "OpenAI",
    "d": "2026-12-22",
    "r": "OpenAI is opening an office in Toronto and hiring locally. See how Canadian companies use AI to manage inventory and review financial documents."
-  },
-  {
-   "t": "Vibe coders take on Strava's $80 \"Year in Sport\" paywall",
-   "l": "https://arstechnica.com/ai/2026/12/vibe-coders-take-on-stravas-80-year-in-sport-paywall/",
-   "f": "Ars Technica",
-   "d": "2026-12-21",
-   "r": "Developers are turning free data export into shareable cards."
   }
  ]
 }
