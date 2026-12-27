@@ -1,6 +1,20 @@
 {
- "em": "2026-12-26T14:55:41+00:00",
+ "em": "2026-12-27T15:23:47+00:00",
  "itens": [
+  {
+   "t": "North Korean crypto hacks are reportedly powered by AI and social engineering",
+   "l": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
+   "f": "TechCrunch",
+   "d": "2026-12-26",
+   "r": "vEen before a $6.3 billion hack prompted Binance to pause withdrawals for several days this fall, North Korean hackers had reportedly compromised the computers of at least five workers at the crypto exchange."
+  },
+  {
+   "t": "Study finds AI chatbots abandon safe medical advice when users push back",
+   "l": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
+   "f": "TechCrunch",
+   "d": "2026-12-26",
+   "r": "While AI chatbots can offer solid medical advice when first asked, they will often abandon that advice in the face of user resistance, according to a new study."
+  },
   {
    "t": "2026 was the year AI pace-quitting became a thing",
    "l": "https://techcrunch.com/2026/12/25/2026-was-the-year-ai-pace-quitting-became-a-thing/",
@@ -44,13 +58,6 @@
    "r": "The eccentricities of the tech industry are getting a little less amusing each year, especially as AI becomes more ubiquitous offline."
   },
   {
-   "t": "Popular to-do app Things now works with ChatGPT and Claude",
-   "l": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/",
-   "f": "TechCrunch",
-   "d": "2026-12-24",
-   "r": "Users can now ask their preferred AI assistant to create to-dos, organize projects, and manage their schedules in Things."
-  },
-  {
    "t": "Meta employees knew AI answers might ‘drive traffic away from publishers’",
    "l": "https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes",
    "f": "The Verge",
@@ -70,13 +77,6 @@
    "f": "The Verge",
    "d": "2026-12-24",
    "r": "OpenAI says it is once again testing its experimental EIM-1 model \"under more restrictive conditions.\" The model was previously paused after OpenAI discovered that agents had internet access they weren't supposed to,..."
-  },
-  {
-   "t": "Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’",
-   "l": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
-   "f": "TechCrunch",
-   "d": "2026-12-23",
-   "r": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X."
   },
   {
    "t": "\"Avoid Americanisms\": Drowning in AI complaints, UK judge suggests better prompts",
@@ -140,34 +140,6 @@
    "f": "Ars Technica",
    "d": "2026-12-22",
    "r": "Congress calls it the “strongest package of export controls of all time.” China calls it \"coercion.\""
-  },
-  {
-   "t": "Bringing real-time security oversight to AI agents",
-   "l": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
-   "f": "Google DeepMind",
-   "d": "2026-12-22",
-   "r": "An early assessment of Google DeepMind’s built-in security oversight agent."
-  },
-  {
-   "t": "An update on OpenAI’s approach to safety cases",
-   "l": "https://openai.com/index/openai-safety-cases-update",
-   "f": "OpenAI",
-   "d": "2026-12-22",
-   "r": "OpenAI uses safety cases to decide when to start or pause a training run. We explain how teams assess alignment, containment, and monitoring."
-  },
-  {
-   "t": "MIT engineers use AI to reduce wear and tear in green hydrogen production",
-   "l": "https://news.mit.edu/2026/mit-engineers-use-ai-reduce-wear-and-tear-green-hydrogen-production-1222",
-   "f": "MIT News",
-   "d": "2026-12-22",
-   "r": "A new system navigates fluctuating conditions to determine how hydrogen electrolyzers should ramp up or down, minimizing materials degradation."
-  },
-  {
-   "t": "Opening an OpenAI Office in Canada",
-   "l": "https://openai.com/index/opening-an-openai-office-in-canada",
-   "f": "OpenAI",
-   "d": "2026-12-22",
-   "r": "OpenAI is opening an office in Toronto and hiring locally. See how Canadian companies use AI to manage inventory and review financial documents."
   }
  ]
 }
