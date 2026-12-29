@@ -1,6 +1,69 @@
 {
- "em": "2026-12-28T19:06:33+00:00",
+ "em": "2026-12-29T16:34:20+00:00",
  "itens": [
+  {
+   "t": "Nvidia’s biggest startup bets since 2023, from AI labs to robots",
+   "l": "https://techcrunch.com/2026/12/29/nvidias-ai-empire-a-look-at-its-top-startup-investments/",
+   "f": "TechCrunch",
+   "d": "2026-12-29",
+   "r": "Over the last few years, Nvidia has used its ballooning fortunes to invest in more than 100 AI startups. Here are the semiconductor giant's largest investments."
+  },
+  {
+   "t": "AI will get cheaper to use, and pricier to build, in 2027",
+   "l": "https://techcrunch.com/2026/12/29/ai-will-get-cheaper-to-use-and-pricier-to-build-in-2027/",
+   "f": "TechCrunch",
+   "d": "2026-12-29",
+   "r": "AI investors and founders predict cheaper intelligence, infrastructure consolidation, and pressure on frontier labs’ pricing power in 2027, reshaping how AI companies compete and where investors place their next bets."
+  },
+  {
+   "t": "PlayStation has been training AI on your personal data for months",
+   "l": "https://www.theverge.com/games/1063188/sony-playstation-policy-update-ai-training",
+   "f": "The Verge",
+   "d": "2026-12-29",
+   "r": "Sony may have been using personal data it automatically collects from PlayStation accounts to train its AI systems for the last few months despite informing users of the change only last week. According to a..."
+  },
+  {
+   "t": "Claude’s office suite is a logical step toward workplace slopification",
+   "l": "https://www.theverge.com/ai-artificial-intelligence/1058674/claude-docs-slides-office-suite-ai-slop",
+   "f": "The Verge",
+   "d": "2026-12-29",
+   "r": "Claude's version of Google Docs makes perfect sense. If you spend a lot of time with Claude at work, and I know people who do, then why not have a handy place to build shareable documents right alongside the chatbot?..."
+  },
+  {
+   "t": "A guide to Congress’ big plans for Big Tech",
+   "l": "https://www.theverge.com/policy/1062287/democrats-congress-tech-policy-ai-data-centers",
+   "f": "The Verge",
+   "d": "2026-12-29",
+   "r": "Democrats talked a big game in the 2026 midterm elections about Big Tech and AI regulation. Come January 3rd, they'll get a chance to put those plans into action. The election was dominated by messaging about..."
+  },
+  {
+   "t": "Anthropic removes Claude feature that silently scanned your devices",
+   "l": "https://www.theverge.com/ai-artificial-intelligence/1063167/anthropic-claude-umber-finch-module-device-scanner",
+   "f": "The Verge",
+   "d": "2026-12-29",
+   "r": "Anthropic has removed an intrusive module from the Claude Desktop app that was used to silently gather information about some users' devices, following backlash that described the inspection feature as \"spyware.\" The..."
+  },
+  {
+   "t": "AI’s gift to workers in 2027 could be more security holes to patch",
+   "l": "https://techcrunch.com/2026/12/28/ais-gift-to-workers-in-2027-could-be-more-security-holes-to-patch/",
+   "f": "TechCrunch",
+   "d": "2026-12-28",
+   "r": "AI hasn't brought a job apocalypse yet, but it's squeezing junior programmers while creating construction work and, potentially, more demand for people to defend against cyber threats."
+  },
+  {
+   "t": "Can a word-guessing game keep AI under control?",
+   "l": "https://techcrunch.com/2026/12/28/openai-thinks-perplexity-could-help-put-a-speed-limit-on-ai-researchers-see-some-blind-spots/",
+   "f": "TechCrunch",
+   "d": "2026-12-28",
+   "r": "Perplexity offers a way to accurately measure the capabilities of frontier AI models — but it's not as simple as it sounds."
+  },
+  {
+   "t": "When OpenAI ships your roadmap: 5 lessons for AI founders in 2027",
+   "l": "https://techcrunch.com/2026/12/28/when-openai-ships-your-roadmap-5-lessons-for-ai-founders-in-2027/",
+   "f": "TechCrunch",
+   "d": "2026-12-28",
+   "r": "As OpenAI and Anthropic expand into new markets, a venture capitalist and two tech executives share five lessons for AI startup founders looking to stay competitive and succeed in 2027."
+  },
   {
    "t": "6 ways to stick to your 2027 resolutions with Search",
    "l": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027/",
@@ -21,76 +84,6 @@
    "f": "Ars Technica",
    "d": "2026-12-28",
    "r": "The good, the bad, and the hype of AI's role in today's security regimens."
-  },
-  {
-   "t": "I’m ready to hand my inbox over to AI",
-   "l": "https://www.theverge.com/ai-artificial-intelligence/1062169/gmail-ai-inbox-meta-muse-chatgpt-dots-agents",
-   "f": "The Verge",
-   "d": "2026-12-28",
-   "r": "I never want to look directly into my email inbox ever again. I delete the emails, then they come right back the next day. I unsubscribe from a list, and then somehow I'm signed right back up. Managing an inbox is a..."
-  },
-  {
-   "t": "The year AI broke our faith in the written world",
-   "l": "https://www.theverge.com/tech/1062023/pangram-ai-writing-2026",
-   "f": "The Verge",
-   "d": "2026-12-28",
-   "r": "AI writing is everywhere: on fanfiction websites and the opinion pages of major newspapers, in small literary journals you've never heard of, and magazines you have. Publishers are pulling books whose authors have been..."
-  },
-  {
-   "t": "The AI race to where?",
-   "l": "https://www.theverge.com/ai-artificial-intelligence/1061012/ai-race-rush-openai-anthropic-win",
-   "f": "The Verge",
-   "d": "2026-12-28",
-   "r": "Whatever it is we're trying to achieve with AI, it feels like we're not doing it fast enough. We hear so much about the great AI race - the wonderfully versatile excuse for everything from spending extraordinary sums of..."
-  },
-  {
-   "t": "Trump warns Republicans that chip export bill would make attack on Taiwan ‘inevitable’",
-   "l": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable/",
-   "f": "TechCrunch",
-   "d": "2026-12-27",
-   "r": "A message sent on behalf of President Donald Trump reportedly warned congressional Republicans that new chip export controls “could end up, literally, in World War III.\""
-  },
-  {
-   "t": "Google says it’s adding guardrails to prevent Gemini from weakening cryptography",
-   "l": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
-   "f": "TechCrunch",
-   "d": "2026-12-27",
-   "r": "It can be a fraught decision for tech companies to restrict AI model capabilities in the name of safety."
-  },
-  {
-   "t": "Asia-Pacific ends 2026 on high cyber alert",
-   "l": "https://techcrunch.com/2026/12/27/asia-pacific-ends-2026-on-high-cyber-alert/",
-   "f": "TechCrunch",
-   "d": "2026-12-27",
-   "r": "Asia ends 2026 on high cyber alert as a suspected AI-assisted attack hits China’s payment sector and a string of data breaches puts millions of people’s personal information at risk across the region."
-  },
-  {
-   "t": "Dedicated cryptanalysis safeguards for Gemini",
-   "l": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
-   "f": "Google DeepMind",
-   "d": "2026-12-27",
-   "r": ""
-  },
-  {
-   "t": "North Korean crypto hacks are reportedly powered by AI and social engineering",
-   "l": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
-   "f": "TechCrunch",
-   "d": "2026-12-26",
-   "r": "vEen before a $6.3 billion hack prompted Binance to pause withdrawals for several days this fall, North Korean hackers had reportedly compromised the computers of at least five workers at the crypto exchange."
-  },
-  {
-   "t": "Study finds AI chatbots abandon safe medical advice when users push back",
-   "l": "https://techcrunch.com/2026/12/26/study-finds-ai-chatbots-abandon-safe-medical-advice-when-users-push-back/",
-   "f": "TechCrunch",
-   "d": "2026-12-26",
-   "r": "While AI chatbots can offer solid medical advice when first asked, they will often abandon that advice in the face of user resistance, according to a new study."
-  },
-  {
-   "t": "Jensen Huang and the dark side of the founder myth",
-   "l": "https://www.theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth",
-   "f": "The Verge",
-   "d": "2026-12-25",
-   "r": "It was such a transparently bad idea to put Jensen Huang back in charge of Nvidia that I was amused that anyone would advocate for it, and surprised the board actually did it. But Huang himself wanted it - his post..."
   },
   {
    "t": "MIT at COP31: Progress beyond the negotiating table",
