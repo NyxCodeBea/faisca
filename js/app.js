@@ -4,7 +4,7 @@ import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, jardim, minis, flor } from './arte.js';
-const VERSAO = '1.2.1';
+const VERSAO = '1.3.0';
 // O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
 if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
@@ -87,8 +87,17 @@ function potinho() {
   const n = feitas(), ids = Object.keys(E().rev).filter(c => CONCEITOS[c]), d = Object.keys(E().dias).length;
   tela(`<h1>Seu potinho</h1><p class="bolha">${n ? `${n} ${n === 1 ? 'luzinha' : 'luzinhas'} em ${d} ${d === 1 ? 'dia' : 'dias'} de estudo!` : 'Cada coisinha que você aprende vira uma luz aqui.'}</p>${pote(n)}
   ${ids.length ? `<section class="card pilha"><h2>Você já sabe</h2>${ids.map(c => `<p>${esc(CONCEITOS[c].ideia)}<br><span class="s">${FORCA(E().rev[c].n)}</span></p>`).join('')}</section>` : ''}
-  ${Object.keys(E().explica).length ? `<section class="card pilha"><h2>Do seu jeito</h2>${Object.entries(E().explica).filter(([k]) => AULAS[k]).map(([k, x]) => `<p><b>${AULAS[k].nome}</b><br>${esc(x.txt)}</p>`).join('')}</section>` : ''}
-  <p class="s" style="text-align:center">As luzes nunca apagam, mesmo se você ficar uns dias sem vir.</p>`);
+  ${Object.keys(E().explica).length ? `<section class="card pilha"><h2>Do seu jeito</h2>${Object.entries(E().explica).filter(([k]) => AULAS[k]).map(([k, x]) => `<div class="pilha"><p class="resp"><b>${AULAS[k].nome}</b><br>${esc(x.txt)}</p>${bot('completar:' + k, 'Completar', 'btn claro men')}</div>`).join('')}</section>` : ''}
+  <p class="s" style="text-align:center">As luzes nunca apagam, mesmo se você ficar uns dias sem vir.</p>`, { completar });
+}
+
+function completar(k) {
+  if (!AULAS[k]) return;
+  abrir(`<h2>${AULAS[k].nome}</h2><label class="campo">Com as suas palavras<textarea id="t2" rows="5">${esc(E().explica[k]?.txt)}</textarea></label><p id="e2" class="erro" role="alert"></p>${bot('grava', 'Salvar', 'btn')}`, { grava: () => {
+    const x = $('#t2').value.trim(), g = grande(x); if (!x || g) { $('#e2').textContent = g || 'Escreva alguma coisa primeiro.'; return; }
+    E().explica[k] = { txt: x, ts: Date.now() }; salvar(); fechar(); potinho();
+  } }, 'Voltar');
+  const t = $('#t2'); crescer(t); t.oninput = () => crescer(t);
 }
 
 // ---------- notícia ----------
@@ -98,22 +107,23 @@ const link = (l, t) => /^https:\/\//.test(l) ? `<a class="link" href="${esc(l)}"
 function noticia(novo) {
   const x = E().noticias[dia()], velhas = Object.keys(E().noticias).filter(k => k !== dia()).sort().reverse().slice(0, 7);
   const corpo = x => `<section class="card pilha" style="background:#FFE7A6">${A.passaro}<h2>${esc(x.titulo)}</h2></section><section class="card"><h2>O que aconteceu</h2><p>${esc(x.aconteceu)}</p></section><section class="card"><h2>Como para uma criança</h2><p>${esc(x.crianca)}</p></section><section class="card"><h2>O que isso tem com você</h2><p>${esc(x.liga)}</p></section><p class="s" style="text-align:center">Resumo feito por IA a partir da manchete. Pode ter erro!</p>${link(x.link, `Ler a original em ${x.fonte} (${dataBR(x.data)})`)}`;
-  tela(`<h1>Notícia do dia</h1>${x ? corpo(x) : !ia.temChave() ? `${faisca('min(170px,44vw)')}<p class="bolha">Para eu ler as notícias e explicar para você, preciso da chave do Gemini.</p><button class="btn" data-a="ir:ajustes">Ver a minha chave</button>` : erroNot ? `${faisca('min(170px,44vw)')}<p class="bolha" role="alert">${esc(erroNot)}</p><button class="btn" data-a="denovo">Tentar de novo</button>` : `${faisca('min(190px,48vw)')}<p class="bolha" role="status">Estou lendo as notícias de hoje para você...</p>`}
+  tela(`<h1>Notícia do dia</h1>${x ? corpo(x) : !ia.temChave() ? `${faisca('min(170px,44vw)')}<p class="bolha">Para eu ler as notícias e explicar para você, preciso da chave do Gemini.</p><button class="btn" data-a="ir:ajustes">Ver a minha chave</button>` : erroNot ? `${faisca('min(170px,44vw)')}<p class="bolha" role="alert">${esc(erroNot)}</p><button class="btn" data-a="denovo">Tentar de novo</button>` : `${faisca('min(190px,48vw)')}<p class="bolha" role="status">Estou lendo as notícias de hoje para você. Leva uns segundinhos.</p>`}
   ${velhas.length ? `<p class="rot">Dias anteriores</p><div class="pilha">${velhas.map(k => `<button class="op" style="text-align:left" data-a="ver:${esc(k)}">${esc(E().noticias[k].titulo)}<br><span class="s">${dataBR(k)}</span></button>`).join('')}</div>` : ''}`,
   { denovo: () => { erroNot = ''; noticia(); }, ver: k => abrir(corpo(E().noticias[k])) }, novo !== false);
   if (!x && ia.temChave() && !erroNot) buscarNoticia();
 }
-async function buscarNoticia() {
-  if (buscando) return; buscando = true; const v = naVida();
+// calada: prepara a notícia quando o app abre, sem mostrar erro. Assim ela já está pronta quando a dona toca em Notícia.
+async function buscarNoticia(calada) {
+  if (buscando || E().noticias[dia()]) return; buscando = true; const v = naVida();
   try {
     let j; try { const r = await fetch('noticias.json', { cache: 'no-cache' }); if (!r.ok) throw 0; j = await r.json(); } catch { throw new Error('Não achei as notícias agora. Veja a internet e tente de novo.'); }
-    const lidas = new Set(Object.values(E().noticias).map(n => n.link)), itens = (j.itens || []).filter(i => !lidas.has(i.l)).slice(0, 18);
+    const lidas = new Set(Object.values(E().noticias).map(n => n.link)), itens = (j.itens || []).filter(i => !lidas.has(i.l)).slice(0, 14);
     if (!itens.length) throw new Error('Hoje não tem notícia nova. Amanhã eu olho de novo!');
     const sabe = Object.keys(E().rev).filter(c => CONCEITOS[c]).map(c => CONCEITOS[c].ideia);
     const x = await ia.explicarNoticia(itens, sabe), t = E().noticias; if (v !== naVida()) throw 0; t[dia()] = x;
     for (const k of Object.keys(t).sort().slice(0, -14)) delete t[k];
     salvar();
-  } catch (e) { if (v === naVida()) erroNot = e.message; }
+  } catch (e) { if (v === naVida() && (!calada || aba === 'noticia')) erroNot = e.message; }
   buscando = false; if (v !== naVida()) return aba === 'noticia' ? noticia(false) : undefined; if (aba === 'noticia' && !S && !folha.innerHTML) noticia(false);
 }
 
@@ -155,13 +165,17 @@ const CORPO = {
   palavra: () => `${bolha()}<div class="card" style="font-size:21px;text-align:center">${esc(p.frase).replace('___', T.ok ? `<b>${esc(p.ops[T.sel][0])}</b>` : '_____')}</div><div class="ops">${p.ops.map((o, i) => `<button class="op pal" data-a="chuta:${i}" ${T.ok ? 'disabled' : ''}><i style="width:${T.ok ? o[1] : 0}%"></i><span>${o[0]}</span><span>${T.ok ? o[1] : ''}</span></button>`).join('')}</div>${T.ok ? '<p class="s" style="text-align:center">Notas de 0 a 100, de faz de conta.</p>' : ''}`,
   ordem: () => `${bolha()}<div class="card nos" style="min-height:76px;align-items:center">${T.fez.map(i => `<span class="ficha ok">${esc(p.itens[i])}</span>`).join('') || '<span class="s">Vai aparecendo aqui</span>'}</div><div class="nos">${T.ordem.filter(i => !T.fez.includes(i)).map(i => bot('poe:' + i, esc(p.itens[i]), 'ficha')).join('')}</div>`,
   montar: () => `${bolha(90)}<div class="card" style="font-size:18px">${T.sel.every(i => i < 0) ? '<span class="s">Seu pedido aparece aqui</span>' : esc(p.partes.map((x, i) => T.sel[i] < 0 ? '' : x[1][T.sel[i]] + (i === 1 ? ',' : i === 2 ? '.' : '')).filter(Boolean).join(' '))}</div>${p.partes.map((x, i) => `<div class="pecinha"><b>${x[0]}</b><div class="nos" style="justify-content:flex-start">${x[1].map((o, j) => bot(`peca:${i}-${j}`, esc(o), 'ficha', `aria-pressed="${T.sel[i] === j}"`)).join('')}</div></div>`).join('')}`,
-  ia: () => `${bolha(90)}<label class="campo">Seu pedido<textarea id="txt" maxlength="600" rows="4">${esc(T.txt)}</textarea></label>${bot('manda', T.indo ? 'Pensando...' : T.resp ? 'Mandar de novo' : 'Mandar', 'btn claro men', T.indo ? 'disabled' : '')}${T.resp ? `<section class="card" role="status"><p class="s">${T.pronta ? 'Resposta de exemplo (sem a chave do Gemini)' : 'O Gemini respondeu'}</p><p class="resp">${esc(T.resp)}</p></section>` : ''}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}`,
-  explica: () => `${T.nota ? '' : bolha(90)}<label class="campo">Com as suas palavras<textarea id="txt" maxlength="600" rows="4" placeholder="Toque no microfone do teclado para falar">${esc(T.txt)}</textarea></label>${T.nota ? bolha(90) : ''}${T.guia ? `<section class="card"><p class="s">Um jeito de contar</p><p>${esc(p.guia)}</p></section>` : ''}${bot('le', T.indo ? 'Lendo...' : T.nota ? 'Contar de novo' : 'Pronto, contei!', 'btn claro men', T.indo ? 'disabled' : '')}`,
+  ia: () => `${bolha(90)}<label class="campo">Seu pedido<textarea id="txt" rows="4">${esc(T.txt)}</textarea></label>${bot('manda', T.indo ? 'Pensando...' : T.resp ? 'Mandar de novo' : 'Mandar', 'btn claro men', T.indo ? 'disabled' : '')}${T.resp ? `<section class="card" role="status"><p class="s">${T.pronta ? 'Resposta de exemplo (sem a chave do Gemini)' : 'O Gemini respondeu'}</p><p class="resp">${esc(T.resp)}</p></section>` : ''}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}`,
+  explica: () => `${T.nota ? '' : bolha(90)}<label class="campo">Com as suas palavras<textarea id="txt" rows="4" placeholder="Toque no microfone do teclado para falar">${esc(T.txt)}</textarea></label>${T.nota ? bolha(90) : ''}${T.guia ? `<section class="card"><p class="s">Um jeito de contar</p><p>${esc(p.guia)}</p></section>` : ''}${bot('le', T.indo ? 'Lendo...' : T.nota ? 'Contar de novo' : 'Pronto, contei!', 'btn claro men', T.indo ? 'disabled' : '')}`,
 };
+// O campo cresce junto com o texto, para dar para ler tudo o que foi escrito.
+function crescer(t) { const r = t.closest('.rola, .fl'), y = r?.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 6 + 'px'; if (r) r.scrollTop = y; }
+// Não há limite de letras. Só um texto do tamanho de um livro é recusado, porque a nuvem não aceitaria; e aí o app avisa, sem cortar nada.
+const LIVRO = 30000, grande = t => t.length > LIVRO ? 'Este texto está do tamanho de um livro! Divida em partes para eu conseguir guardar.' : '';
 function desenhar(novo) {
   const pct = 4 + 92 * S.pos / Math.max(1, S.fila.length - 1);
   pintar(`<div class="tela"><main class="rola"><div class="barra"><button class="x" data-a="sair" aria-label="Sair da aula">${X}</button><div class="trilho" role="img" aria-label="Passo ${S.pos + 1} de ${S.fila.length}"><i style="width:${pct}%"></i><em style="left:${pct}%"><svg width="20" height="20" viewBox="-22 -22 44 44">${flor(0, 0, .95, '#FBB3C4').replaceAll('stroke-width="5"', 'stroke-width="0"')}</svg></em></div></div><h1 style="text-align:center;font-size:clamp(21px,7vw,29px)">${p.ti}</h1>${CORPO[p.t]()}</main><div class="pe">${bot('segue', p.b || 'Continuar', 'btn', T.ok ? '' : 'disabled')}</div></div>`, ACOES, novo);
-  const t = $('#txt'); if (t) t.oninput = () => { T.txt = t.value; };
+  const t = $('#txt'); if (t) { crescer(t); t.oninput = () => { T.txt = t.value; crescer(t); }; }
 }
 const certo = f => { T.ok = true; T.fala = f; desenhar(); const e = app.querySelector('.falas'); e?.scrollIntoView({ block: 'nearest' }); };
 const ACOES = {
@@ -174,7 +188,7 @@ const ACOES = {
   poe: i => { i = +i; if (p.itens[i] !== p.itens[T.fez.length]) { T.fala = 'Ainda não é a vez desse. O que vem antes?'; return desenhar(); } T.fez.push(i); if (T.fez.length === p.itens.length) return certo(p.dep); T.fala = 'Isso! E agora?'; desenhar(); },
   peca: v => { const [i, j] = v.split('-').map(Number); T.sel[i] = j; if (T.sel.every(x => x >= 0)) { T.ok = true; T.fala = 'Olha que pedido completo! Pode trocar as pecinhas se quiser.'; } desenhar(); },
   manda: async () => {
-    const t = T, txt = t.txt.trim(); if (!txt) { t.erro = 'Escreva um pedido primeiro.'; return desenhar(); }
+    const t = T, txt = t.txt.trim(); if (!txt || grande(txt)) { t.erro = grande(txt) || 'Escreva um pedido primeiro.'; return desenhar(); }
     t.erro = ''; $('#txt')?.blur();
     if (!ia.temChave()) { t.resp = p.pronta; t.pronta = true; return certo(p.dep); }
     t.indo = true; desenhar();
@@ -182,7 +196,7 @@ const ACOES = {
     if (T !== t) return; t.indo = false; t.ok = true; if (t.resp && !t.erro) t.fala = p.dep; desenhar(); app.querySelector('.resp')?.scrollIntoView({ block: 'nearest' });
   },
   le: async () => {
-    const t = T, txt = t.txt.trim(); if (txt.length < 8) { t.fala = 'Conta um pouquinho mais. Pode ser do seu jeito!'; t.nota = false; return desenhar(); }
+    const t = T, txt = t.txt.trim(); if (txt.length < 8 || grande(txt)) { t.fala = grande(txt) || 'Conta um pouquinho mais. Pode ser do seu jeito!'; t.nota = false; return desenhar(); }
     $('#txt')?.blur(); E().explica[S.fase] = { txt, ts: Date.now() }; salvar();
     if (!ia.temChave()) { t.guia = t.nota = true; return certo('Adorei! Agora compare com este jeito de contar. O principal está aí?'); }
     t.indo = true; desenhar();
@@ -246,8 +260,11 @@ function ajustes(novo) {
 }
 
 // ---------- ligação geral ----------
+let preparou = '';
+function preparar() { if (preparou === dia() || !nuvem.conta() || !E().nome || !ia.temChave() || navigator.onLine === false) return; preparou = dia(); setTimeout(() => { if (nuvem.conta() && ia.temChave()) buscarNoticia(true); }, 1200); }
 nuvem.aoSincronizar(novo => {
   if (!nuvem.conta()) { if (!$('#mail')) entrada(nuvem.situacao()); return; }
+  preparar();
   const s = $('#sit'); if (s) s.textContent = nuvem.situacao();
   if (S || folha.innerHTML || /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) return;
   if (novo && E().nome && app.querySelector('.nav')) aba === 'hoje' ? hoje(false) : aba === 'noticia' ? noticia(false) : TELAS[aba]?.();
