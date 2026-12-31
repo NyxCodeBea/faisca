@@ -4,7 +4,7 @@ import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, cena, certo, minis, flor } from './arte.js';
-const VERSAO = '2.1.0';
+const VERSAO = '2.1.1';
 // O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
 if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
@@ -135,9 +135,10 @@ const dataBR = s => /^\d{4}-\d\d-\d\d$/.test(s) ? s.slice(8) + '/' + s.slice(5, 
 const link = (l, t) => /^https:\/\//.test(l) ? `<a class="link" href="${esc(l)}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>` : '';
 function noticia(novo) {
   const x = E().noticias[dia()], velhas = Object.keys(E().noticias).filter(k => k !== dia()).sort().reverse().slice(0, 7);
-  const corpo = x => `<section class="folhas"><div class="frente"><div class="figura">${A.passaro}</div><div class="info"><p class="rot">Notícia do dia</p><h1 tabindex="-1">${esc(x.titulo)}</h1><p class="s">Fonte: ${esc(x.fonte)}, ${dataBR(x.data)}</p></div></div></section><section class="card"><h2>O que aconteceu</h2><p>${esc(x.aconteceu)}</p></section><section class="card"><h2>Como para uma criança</h2><p>${esc(x.crianca)}</p></section><section class="card"><h2>${x.ideia ? 'Uma ideia que você já viu' : 'O que isso tem com você'}</h2>${x.ideia ? `<p class="s">${esc(x.ideia)}</p>` : ''}<p>${esc(x.liga)}</p></section>${x.pergunta ? `<section class="card pilha"><h2>Agora é com você</h2><p>${esc(x.pergunta)}</p><details><summary>Já pensei, quero conferir</summary><p>${esc(x.resposta)}</p></details></section>` : ''}<p class="s" style="text-align:center">Resumo feito por IA a partir da manchete. Pode ter erro!</p>${link(x.link, `Ler a original em ${x.fonte} (${dataBR(x.data)})`)}`;
+  // notícias guardadas por versões antigas também passam pela limpeza de palavras
+  const corpo = y => { const x = Object.fromEntries(Object.entries(y).map(([k, v]) => [k, k === 'link' ? v : ia.limpar(v)])); return `<section class="folhas"><div class="frente"><div class="figura">${A.passaro}</div><div class="info"><p class="rot">Notícia do dia</p><h1 tabindex="-1">${esc(x.titulo)}</h1><p class="s">Fonte: ${esc(x.fonte)}, ${dataBR(x.data)}</p></div></div></section><section class="card"><h2>O que aconteceu</h2><p>${esc(x.aconteceu)}</p></section><section class="card"><h2>Como para uma criança</h2><p>${esc(x.crianca)}</p></section><section class="card"><h2>${x.ideia ? 'Uma ideia que você já viu' : 'O que isso tem com você'}</h2>${x.ideia ? `<p class="s">${esc(x.ideia)}</p>` : ''}<p>${esc(x.liga)}</p></section>${x.pergunta ? `<section class="card pilha"><h2>Agora é com você</h2><p>${esc(x.pergunta)}</p><details><summary>Já pensei, quero conferir</summary><p>${esc(x.resposta)}</p></details></section>` : ''}<p class="s" style="text-align:center">Resumo feito por IA a partir da manchete. Pode ter erro!</p>${link(x.link, `Ler a original em ${x.fonte} (${dataBR(x.data)})`)}`; };
   tela(`${x ? corpo(x) : `<h1>Notícia do dia</h1>${!ia.temChave() ? `${faisca('min(170px,44vw)')}<p class="bolha">Para eu ler as notícias e explicar para você, preciso da chave do Gemini.</p><button class="btn" data-a="ir:ajustes">Ver a minha chave</button>` : erroNot ? `${faisca('min(170px,44vw)')}<p class="bolha" role="alert">${esc(erroNot)}</p><button class="btn" data-a="denovo">Tentar de novo</button>` : `${faisca('min(190px,48vw)')}<p class="bolha" role="status">Estou lendo as notícias de hoje para você. Leva uns segundinhos.</p>`}`}
-  ${velhas.length ? `<p class="rot">Dias anteriores</p><div class="pilha">${velhas.map(k => `<button class="op antiga" data-a="ver:${esc(k)}"><b>${esc(E().noticias[k].titulo)}</b><span class="s">${dataBR(k)}</span></button>`).join('')}</div>` : ''}`,
+  ${velhas.length ? `<p class="rot">Dias anteriores</p><div class="pilha">${velhas.map(k => `<button class="op antiga" data-a="ver:${esc(k)}"><b>${esc(ia.limpar(E().noticias[k].titulo))}</b><span class="s">${dataBR(k)}</span></button>`).join('')}</div>` : ''}`,
   { denovo: () => { erroNot = ''; noticia(); }, ver: k => abrir(corpo(E().noticias[k])) }, novo !== false);
   if (!x && ia.temChave() && !erroNot) buscarNoticia();
 }

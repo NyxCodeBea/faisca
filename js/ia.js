@@ -41,12 +41,21 @@ async function modelos(chave) {
 }
 export async function salvarChave(k) { k = k.trim(); if (k.length < 20 || /\s/.test(k)) throw new Error('Isso não parece uma chave. Volte ao site do Google, toque em copiar e cole aqui de novo.'); por(KM, ''); await modelos(k); await cofre.guardar(k); }
 
-// A dona do app não quer ler "a gente" nem "gente": o pedido avisa e, se escapar, a resposta é refeita uma vez.
-const REGRA = '\nRegra de escrita: nunca use a palavra "gente", nem "a gente". Escreva "nós", "pessoas" ou "todos", com o verbo certo.';
+// Palavra proibida nos textos do app. O pedido orienta a IA, a resposta é refeita uma vez se ela escapar e, no fim,
+// limpar() troca o que sobrou. "Você" usa o mesmo verbo, então a frase continua certa. A IA pode insistir: na tela não aparece.
+const REGRA = '\nRegra de escrita: para falar de um grupo, use só "nós", "pessoas" ou "todos", com o verbo certo. Não use formas informais no lugar de "nós".';
+const PROIBIDA = /(?<![\p{L}\p{N}])gentes?(?![\p{L}\p{N}])/iu;
+const TROCAS = [['tod[ao]s?(?: a)? gente', 'todo mundo'], ['muit[ao] gente', 'boa parte das pessoas'], ['pouca gente', 'uma parte pequena das pessoas'], ['tanta gente', 'tamanha quantidade de pessoas'], ['bastante gente', 'boa parte das pessoas'],
+  ['(?:para|pra|pr[aá]) a gente', 'para você'], ['pr[aá] gente', 'para você'], ['da gente', 'de todos'], ['na gente', 'em você'], ['pela gente', 'por você'], ['à gente', 'a você'], ['a gente', 'você'], ['gente que', 'quem'], ['gentes?(?=\\s*[,!])', 'pessoal'], ['gentes?', 'pessoas']]
+  .map(([a, b]) => [new RegExp(`(?<![\\p{L}\\p{N}])${a.replaceAll(' ', '\\s+')}(?![\\p{L}\\p{N}])`, 'giu'), b]);
+export const limpar = s => typeof s !== 'string' || !PROIBIDA.test(s) ? s : TROCAS.reduce((x, [a, b]) => x.replace(a, m => /^\p{Lu}/u.test(m) ? b[0].toUpperCase() + b.slice(1) : b), s);
+// "trecho" é cópia do que a dona escreveu: fica como está, para o app achar no texto dela.
+const limparTudo = x => typeof x === 'string' ? limpar(x) : Array.isArray(x) ? x.map(limparTudo) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'trecho' ? v : limparTudo(v)])) : x;
+const escapou = x => JSON.stringify(x) !== JSON.stringify(limparTudo(x));
 async function gerar(sistema, conteudo, json, leve) {
   const ini = Date.now(), r = await umaVez(sistema + REGRA, conteudo, json, leve);
-  if (!/\bgentes?\b/i.test(typeof r === 'string' ? r : JSON.stringify(r)) || !restam() || Date.now() - ini > 12000) return r;
-  try { return await umaVez(sistema + REGRA + ' Sua resposta anterior usou essa palavra proibida. Refaça sem ela.', conteudo, json, leve); } catch { return r; }
+  if (!escapou(r) || !restam() || Date.now() - ini > 12000) return limparTudo(r);
+  try { return limparTudo(await umaVez(sistema + REGRA + ' Sua resposta anterior não seguiu esta regra. Refaça.', conteudo, json, leve)); } catch { return limparTudo(r); }
 }
 // Pergunta a um modelo. Se ele falhar, ou não responder em 6 segundos, chama outro junto e fica com a primeira resposta boa.
 // Em 25 segundos termina de qualquer jeito: ninguém fica olhando para uma tela que não responde.
