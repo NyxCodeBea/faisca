@@ -4,7 +4,7 @@ import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, cena, certo, minis, flor } from './arte.js';
-const VERSAO = '2.1.1';
+const VERSAO = '2.1.2';
 // O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
 if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
@@ -28,6 +28,11 @@ folha.addEventListener('click', ev => ev.target === folha ? fechar() : clicar(()
 function abrir(html, a = {}, rotulo = 'Fechar') { acoesF = { fechar, ...a }; folha.innerHTML = `<div class="fl" role="dialog" aria-modal="true">${html}<button class="btn claro" data-a="fechar">${rotulo}</button></div>`; app.inert = true; caber(folha); const h = folha.querySelector('h2'); h?.setAttribute('tabindex', '-1'); h?.focus(); }
 function fechar() { folha.innerHTML = ''; app.inert = false; }
 addEventListener('keydown', e => { if (e.key === 'Escape' && folha.innerHTML) fechar(); });
+
+// Aplicativo não dá zoom. O CSS (touch-action) cuida do toque duplo e dos dois dedos; isto cobre o iPhone que ignora o CSS.
+for (const g of ['gesturestart', 'gesturechange']) document.addEventListener(g, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault());
 
 // ---------- menu ----------
 const MENU = [['hoje', 'Hoje', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'], ['trilha', 'Trilha', '<path d="M6 20c14 0-2-9 6-9s0-7 8-7"/><circle cx="4" cy="20" r="1.500"/>'], ['noticia', 'Notícia', '<path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'], ['pote', 'Potinho', '<path d="M7 4h10v4H7zM6 8c-3 3-2 6-2 9 0 2 1 3 3 3h10c2 0 3-1 3-3 0-3 1-6-2-9"/>']];

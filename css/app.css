@@ -1,12 +1,12 @@
 @font-face{font-family:MPlus;font-weight:700;src:url(../fonts/mplus-700.woff2);font-display:swap}
 @font-face{font-family:MPlus;font-weight:900;src:url(../fonts/mplus-900.woff2);font-display:swap}
 :root{color-scheme:light;--t1:40px;--t2:20px;--t3:17px;--t4:14px;--ink:#4A3028;--lin:#5C4033;--mut:#7A6156;--sol:#FFCD5C;--papel:#FFFDF9;--creme:#FFF6EC;--fd:MPlus,ui-rounded,system-ui,sans-serif}
-*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}body{margin:0;overflow:hidden}
 body{background:radial-gradient(#F1E3C6 1.7px,#0000 2.2px) 0 0/22px 22px,var(--creme);color:var(--ink);font:700 var(--t3)/1.45 var(--fd)}
 h1,h2,p{margin:0}h1,h2{overflow:hidden;text-overflow:ellipsis;font-weight:900;white-space:nowrap;line-height:1.2}
 h1,h2{font-size:var(--t2)}.dest{font-size:var(--t1);line-height:1.2}.dest small{font-size:var(--t3)}b{font-weight:900}
-button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button{-webkit-user-select:none;user-select:none;font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 :focus-visible{outline:3px solid #E07A5F;outline-offset:3px}h1:focus{outline:0}
 svg{display:block;overflow:visible}
 .tela{height:var(--alt,100dvh);max-width:460px;margin:auto;display:flex;flex-direction:column}
