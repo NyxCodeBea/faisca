@@ -40,6 +40,7 @@ export const CONCEITOS = {
     ['A resposta veio comprida demais. O melhor é...', ['Dizer: "deixe com 3 frases"', 'Desistir', 'Mandar o mesmo pedido em maiúsculas']],
     ['Quem conversa bem com a IA...', ['Pede, olha e ajusta', 'Acerta sempre de primeira', 'Nunca responde']]] },
   c5a: { fase: 5, ideia: 'Pedido bom diz: o quê, para quem, como e detalhes.', p: [
+    ['Quais são as 4 perguntinhas de um prompt bom?', ['O quê, para quem, como e detalhe', 'Onde, quanto, quando e por quê', 'Nome, idade, cidade e cor']],
     ['"Escreva um convite." O que falta?', ['Para quem é e quando é a festa', 'Um ponto final', 'Uma palavra difícil']],
     ['"Para uma criança de 7 anos" é qual parte do pedido?', ['Para quem', 'O quê', 'Como']]] },
   c5b: { fase: 5, ideia: 'Mostrar um exemplo ajuda a IA a acertar o jeito.', p: [

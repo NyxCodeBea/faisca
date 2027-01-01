@@ -81,3 +81,4 @@ details>summary{list-style:none;cursor:pointer;min-height:48px;display:grid;plac
 .pilha>.btn+.btn{margin-top:8px}.card:not(.pilha)>h2+p{margin-top:8px}
 .antiga{text-align:left}.antiga b,.antiga .s{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .figura .painel>svg{height:264px}
+.veredito{scroll-margin-bottom:24px}.lembra{background:#CDE9EE}.lembra ol{list-style:none;counter-reset:q;margin:8px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.lembra li{counter-increment:q;font-weight:900}.lembra li:before{content:counter(q) ". "}.lembra.casa ol{grid-template-columns:1fr;gap:8px}.lembra.casa .s{display:block;font-weight:700}

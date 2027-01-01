@@ -4,7 +4,7 @@ import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, cena, certo, minis, flor } from './arte.js';
-const VERSAO = '2.2.0';
+const VERSAO = '2.2.1';
 // O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
 if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
@@ -16,11 +16,22 @@ const X = '<svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor"
 let aba = 'hoje', S = null, T = null, acoes = {}, acoesF = {};
 // Títulos ficam sempre em uma linha: se não couber, desce para o próximo tamanho da escala (nunca um tamanho novo).
 function caber(raiz) { for (const e of raiz.querySelectorAll('h1,h2')) { e.style.fontSize = ''; const f = parseFloat(getComputedStyle(e).fontSize); for (const t of ['--t2', '--t3', '--t4']) { if (e.scrollWidth <= e.clientWidth) break; if (parseFloat(getComputedStyle(document.documentElement).getPropertyValue(t)) < f) e.style.fontSize = `var(${t})`; } } }
+// Muda na tela só o que mudou. Assim a rolagem, o teclado e o campo aberto ficam onde estavam.
+function ajeitar(de, para) {
+  if (de.nodeType === 3) { if (de.data !== para.data) de.data = para.data; return; }
+  const campo = /^(TEXTAREA|INPUT)$/.test(de.tagName);
+  for (const a of [...de.attributes]) if (!para.hasAttribute(a.name) && !(campo && a.name === 'style') && a.name !== 'open') de.removeAttribute(a.name);
+  for (const a of para.attributes) if (de.getAttribute(a.name) !== a.value) de.setAttribute(a.name, a.value);
+  if (campo) { const v = de.tagName === 'TEXTAREA' ? para.textContent : para.getAttribute('value') || ''; if (de.value !== v) de.value = v; return; }
+  const A = [...de.childNodes], B = [...para.childNodes];
+  B.forEach((n, k) => { const x = A[k]; if (!x) de.append(n); else if (x.nodeName !== n.nodeName) x.replaceWith(n); else ajeitar(x, n); });
+  A.slice(B.length).forEach(n => n.remove());
+}
 function pintar(html, a = {}, novo = true) {
-  const y = app.querySelector('.rola')?.scrollTop || 0, foco = document.activeElement?.dataset?.a;
-  acoes = a; app.innerHTML = html; caber(app);
-  if (novo) { const h = app.querySelector('h1'); h?.setAttribute('tabindex', '-1'); h?.focus({ preventScroll: true }); }
-  else { const r = app.querySelector('.rola'); if (r) r.scrollTop = y; if (foco) app.querySelector(`[data-a="${CSS.escape(foco)}"]`)?.focus({ preventScroll: true }); }
+  acoes = a; const velha = !novo && app.querySelector(':scope > .tela');
+  if (velha) { const m = document.createElement('template'); m.innerHTML = html; ajeitar(velha, m.content.firstElementChild); return caber(app); }
+  app.innerHTML = html; caber(app);
+  const h = app.querySelector('h1'); h?.setAttribute('tabindex', '-1'); h?.focus({ preventScroll: true });
 }
 const clicar = mapa => ev => { const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return; const [n, v] = b.dataset.a.split(':'); mapa()[n]?.(v, b); };
 app.addEventListener('click', clicar(() => acoes));
@@ -88,6 +99,7 @@ function hoje(novo) {
   tela(`<div class="dia"><button data-a="testar">${esc(E().nome)} · ${hojeBR()}</button><button class="x" data-a="ir:ajustes" aria-label="Ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M4 8h7M19 8h1M4 16h1M13 16h7"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></svg></button></div>
   <section class="folhas"><div class="frente">${cena(feitas(), hora())}<div class="info"><p class="rot">${rot}</p><h1 class="dest">${dest}</h1>${nome ? `<h2>${esc(nome)}</h2>` : ''}${fala ? `<p>${esc(fala)}</p>` : ''}${v ? '<button class="btn" data-a="revisar">Vamos lembrar</button>' : ''}${tem ? v ? aula('claro men', 'Ir para a aula') : fez && !meio ? aula('claro men', 'Quero mais uma') : aula('', meio ? 'Continuar' : 'Vamos brincar') : ''}${dificil() ? '<p class="s">Você foi muito bem nos últimos dias, então hoje está um tiquinho mais difícil.</p>' : ''}</div></div></section>
   ${temDesafio() ? '<section class="card pilha" style="background:#FFE7A6"><h2>Desafio da semana</h2><p>Explicar um tema e resolver um caso novo, sem pista nenhuma.</p><button class="btn claro men" data-a="desafiar">Topo o desafio</button></section>' : ''}
+  ${E().feitas[5] && dia() <= LEMBRAR_ATE ? `<section class="card lembra casa"><h2>As 4 perguntinhas</h2><ol>${QUATRO.map(([q, d]) => `<li>${q}<span class="s">${d}</span></li>`).join('')}</ol></section>` : ''}
   <p class="rot">Fases</p><div class="tres">${[ini, ini + 1, ini + 2].map(cartao).join('')}</div><p class="s" style="text-align:center">Sem pressa. Se pular um dia, eu espero você.</p>`, { jogar: k => iniciar(+k), revisar, desafiar, espiar, testar }, novo !== false);
 }
 
@@ -230,6 +242,7 @@ function passo() {
   if (p.t === 'oficina') { T.txt = (p.usa && S.txt) || p.ini || AULAS[S.fase]?.passos.find(x => x.guarda)?.exemplo || ''; T.notas = p.criterios.map(() => null); T.vezes = 0; }
   if (p.t === 'explica') { T.pontos = [...p.pontos, ...(p.proprio ? [PROPRIO] : [])]; T.fala = p.perg + (p.proprio ? ' Dê também um exemplo seu.' : ''); }
   if (p.t === 'escreve') { T.pontos = p.criterios; T.fala = p.perg; }
+  T.ajuda = pedePrompt() && dia() <= LEMBRAR_ATE && !provaSozinha();
   desenhar(true);
 }
 // Anota o resultado uma vez só por passo, sempre na primeira tentativa.
@@ -239,9 +252,9 @@ function anotar(certo) {
   if (p.rev) { contar('r'); S.feitasR++; if (certo) S.certas++; }
   if (p.desafio && certo) S.certas++;
   if (p.desconfia) { if (!certo && E().rev[p.c]) errou(p.c, E().rev[p.c].nivel); }
-  else if (p.rev) certo ? acertou(p.c, p.nivel) : errou(p.c, p.nivel);
+  else if (p.rev) certo ? acertou(p.c, T.ajuda ? Math.min(p.nivel, 2) : p.nivel) : errou(p.c, p.nivel);
   else if (p.desafio && p.c) certo ? acertou(p.c, 3) : errou(p.c, 3);
-  else if (p.c) { if (p.sozinha) S.solo[p.c] = certo; else if (!certo) S.erros[p.c] = 1; }
+  else if (p.c) { if (p.sozinha && !T.ajuda) S.solo[p.c] = certo; else if (!certo) S.erros[p.c] = 1; }
   salvar();
 }
 const bolha = (w = 104) => `<div class="falas">${faisca(w, T.ok && T.certo ? 1 : .3)}<p class="bolha ${T.ok && T.certo ? 'boa' : ''}" role="status">${rico(T.fala)}</p></div>`;
@@ -253,8 +266,15 @@ function comentario() {
   if (T.manual) return `<section class="card pilha"><b>${p.t === 'escreve' ? 'Confira o seu texto' : 'Confira a sua explicação'}</b><p class="s">${esc(T.aviso)} Marque só o que você disse mesmo.</p>${T.pontos.map((x, i) => bot('disse:' + i, esc(x === PROPRIO ? 'Dei um exemplo meu' : x), 'op', `aria-pressed="${T.disse.includes(i)}"`)).join('')}${bot('conferi', 'Conferi', 'btn men')}</section>`;
   if (!T.res) return '';
   const { certo, faltou, errado } = T.res, nome = x => esc(x === PROPRIO ? 'Um exemplo seu' : x), lista = l => `<ul class="lista">${l.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  return `<section class="card pilha">${certo.length ? `<div><b class="bom">Está certo</b>${lista(certo.map(nome))}</div>` : ''}${faltou.length ? `<div><b>Faltou</b>${lista(faltou.map(nome))}</div>` : ''}${errado.length ? `<div><b class="erro">Está errado</b>${lista(errado.map(x => `"${esc(x.trecho)}"<br><span class="s">${esc(x.porque)}</span>`))}</div>` : ''}${p.exemplo ? `<div><b>Um jeito de ${p.t === 'escreve' ? 'escrever' : 'contar'}</b><p class="resp">${esc(p.exemplo)}</p></div>` : ''}</section>`;
+  return `<section class="card pilha coment">${certo.length ? `<div><b class="bom">Está certo</b>${lista(certo.map(nome))}</div>` : ''}${faltou.length ? `<div><b>Faltou</b>${lista(faltou.map(nome))}</div>` : ''}${errado.length ? `<div><b class="erro">Está errado</b>${lista(errado.map(x => `"${esc(x.trecho)}"<br><span class="s">${esc(x.porque)}</span>`))}</div>` : ''}${p.exemplo ? `<div><b>Um jeito de ${p.t === 'escreve' ? 'escrever' : 'contar'}</b><p class="resp">${esc(p.exemplo)}</p></div>` : ''}</section>`;
 }
+// As 4 perguntinhas de um prompt bem feito. Até LEMBRAR_ATE ficam sempre à vista onde se escreve prompt e na tela Hoje; depois, atrás de um botão.
+// Na revisão "sozinha", ver o lembrete vale como ajuda: a resposta conta, mas não como dia de explicar sozinha.
+const LEMBRAR_ATE = '2027-01-31', QUATRO = [['O quê?', 'O que eu quero que a IA faça'], ['Para quem?', 'Quem vai ler ou usar'], ['Como?', 'O jeito e o tamanho'], ['Detalhe?', 'O que só eu sei e ajuda']];
+const DE_PROMPT = ['c5a', 'c9a', 'c11a', 'c12a', 'c14a', 'c21a'];
+const pedePrompt = () => p.t === 'escreve' ? DE_PROMPT.includes(p.c) : p.t === 'oficina' ? !p.agente : p.t === 'ia' && S.fase >= 5;
+const provaSozinha = () => p.rev && p.nivel === 3;
+const lembrete = () => !pedePrompt() ? '' : T.ajuda ? `<section class="card lembra" aria-label="As 4 perguntinhas"><h2>As 4 perguntinhas</h2><ol>${QUATRO.map(([q]) => `<li>${q}</li>`).join('')}</ol></section>` : T.reg ? '' : bot('lembrar', 'Ver as 4 perguntinhas', 'btn claro men');
 const CAMPO = (rot, dica) => `<label class="campo">${rot}<textarea id="txt" rows="4" placeholder="${dica}" ${T.res || T.manual ? 'readonly' : ''}>${esc(T.txt)}</textarea></label>`;
 const CORPO = {
   conta: () => `${p.arte === 'faisca' ? faisca('min(180px,46vw)', .6) : A[p.arte]}${p.txt.map(x => `<p class="bolha">${rico(x)}</p>`).join('')}${p.confere && S.palpite ? `<section class="card"><p class="s">Seu palpite foi</p><p>${esc(S.palpite.txt)}</p><p class="${S.palpite.ok ? 'bom' : ''}">${S.palpite.ok ? 'Acertou em cheio!' : `Agora você já sabe: ${esc(S.palpite.certa)}.`}</p></section>` : ''}`,
@@ -268,16 +288,16 @@ const CORPO = {
   ordem: () => `${bolha()}<div class="card nos" style="min-height:80px;align-items:center">${T.fez.map(i => `<span class="ficha ok">${esc(p.itens[i])}</span>`).join('') || '<span class="s">Vai aparecendo aqui</span>'}</div><div class="nos">${T.ordem.filter(i => !T.fez.includes(i)).map(i => bot('poe:' + i, esc(p.itens[i]), 'ficha')).join('')}</div>`,
   montar: () => `${bolha(90)}<div class="card">${T.sel.every(i => i < 0) ? '<span class="s">Seu pedido aparece aqui</span>' : esc(p.partes.map((x, i) => T.sel[i] < 0 ? '' : x[1][T.sel[i]] + (i === 1 ? ',' : i === 2 ? '.' : '')).filter(Boolean).join(' '))}</div>${p.partes.map((x, i) => `<div class="pecinha"><b>${x[0]}</b><div class="nos" style="justify-content:flex-start">${x[1].map((o, j) => bot(`peca:${i}-${j}`, esc(o), 'ficha', `aria-pressed="${T.sel[i] === j}"`)).join('')}</div></div>`).join('')}`,
   erro: () => `<p class="bolha">Uma destas frases está errada. Qual é?</p><div class="card pilha"><p class="s">Perguntaram para a IA</p><p>${esc(p.perg)}</p></div><div class="ops">${p.frases.map((f, i) => bot('acha:' + i, esc(f), `op ${T.ok ? i === p.i ? 'ok' : i === T.sel ? 'nao' : '' : ''}`, T.ok ? 'disabled' : '')).join('')}</div>${T.fala ? bolha(84) : ''}`,
-  ia: () => `${bolha(90)}<label class="campo">Seu pedido<textarea id="txt" rows="4">${esc(T.txt)}</textarea></label>${bot('manda', T.indo ? 'Pensando...' : T.resp ? 'Mandar de novo' : 'Mandar', 'btn claro men', T.indo ? 'disabled' : '')}${T.resp ? `<section class="card" role="status"><p class="s">${T.pronta ? 'Resposta de exemplo (sem a chave do Gemini)' : 'O Gemini respondeu'}</p><p class="resp">${esc(T.resp)}</p></section>` : ''}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}`,
+  ia: () => `${bolha(90)}${lembrete()}<label class="campo">Seu pedido<textarea id="txt" rows="4">${esc(T.txt)}</textarea></label>${bot('manda', T.indo ? 'Pensando...' : T.resp ? 'Mandar de novo' : 'Mandar', 'btn claro men', T.indo ? 'disabled' : '')}${T.resp ? `<section class="card" role="status"><p class="s">${T.pronta ? 'Resposta de exemplo (sem a chave do Gemini)' : 'O Gemini respondeu'}</p><p class="resp">${esc(T.resp)}</p></section>` : ''}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}`,
   explica: () => `${bolha(90)}${CAMPO('Com as suas palavras', 'Toque no microfone do teclado para falar')}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}${T.res || T.manual ? '' : bot('confere', T.indo ? 'Lendo...' : 'Pronto, contei!', 'btn claro men', T.indo ? 'disabled' : '')}${comentario()}`,
-  escreve: () => `${bolha(90)}${p.pista && !(dificil() && !p.rev) ? `<p class="card s">Pista: ${esc(p.pista)}</p>` : ''}${CAMPO('Seu texto', 'Escreva ou fale pelo microfone do teclado')}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}${T.res || T.manual ? '' : bot('confere', T.indo ? 'Lendo...' : 'Conferir', 'btn claro men', T.indo ? 'disabled' : '')}${comentario()}`,
-  oficina: () => `${T.fala ? bolha(84) : `<p class="bolha">${esc(p.perg)}</p>`}<label class="campo">${p.agente ? 'Seu agente' : 'Seu prompt'}<textarea id="txt" rows="4">${esc(T.txt)}</textarea></label>${bot('roda', T.indo ? 'Rodando...' : T.vezes ? 'Rodar de novo' : 'Rodar', 'btn claro men', T.indo ? 'disabled' : '')}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}${T.resp ? `<section class="card" role="status"><p class="s">${T.pronta ? 'Resultado de exemplo (sem a chave do Gemini)' : 'Resultado'}</p><p class="resp">${esc(T.resp)}</p></section><section class="card pilha"><b>Dê a sua nota</b>${p.criterios.map((c, i) => `<div class="nota"><span>${esc(c)}</span>${bot(`nota:${i}-1`, 'Sim', 'ficha', `aria-pressed="${T.notas[i] === 1}" aria-label="Sim: ${esc(c)}"`)}${bot(`nota:${i}-0`, 'Não', 'ficha', `aria-pressed="${T.notas[i] === 0}" aria-label="Não: ${esc(c)}"`)}</div>`).join('')}</section>` : ''}`,
+  escreve: () => `${bolha(90)}${p.pista && !(dificil() && !p.rev) ? `<p class="card s">Pista: ${esc(p.pista)}</p>` : ''}${lembrete()}${CAMPO('Seu texto', 'Escreva ou fale pelo microfone do teclado')}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}${T.res || T.manual ? '' : bot('confere', T.indo ? 'Lendo...' : 'Conferir', 'btn claro men', T.indo ? 'disabled' : '')}${comentario()}`,
+  oficina: () => `${T.fala ? bolha(84) : `<p class="bolha">${esc(p.perg)}</p>`}${lembrete()}<label class="campo">${p.agente ? 'Seu agente' : 'Seu prompt'}<textarea id="txt" rows="4">${esc(T.txt)}</textarea></label>${bot('roda', T.indo ? 'Rodando...' : T.vezes ? 'Rodar de novo' : 'Rodar', 'btn claro men', T.indo ? 'disabled' : '')}${T.erro ? `<p class="erro" role="alert">${esc(T.erro)}</p>` : ''}${T.resp ? `<section class="card" role="status"><p class="s">${T.pronta ? 'Resultado de exemplo (sem a chave do Gemini)' : 'Resultado'}</p><p class="resp">${esc(T.resp)}</p></section><section class="card pilha"><b>Dê a sua nota</b>${p.criterios.map((c, i) => `<div class="nota"><span>${esc(c)}</span>${bot(`nota:${i}-1`, 'Sim', 'ficha', `aria-pressed="${T.notas[i] === 1}" aria-label="Sim: ${esc(c)}"`)}${bot(`nota:${i}-0`, 'Não', 'ficha', `aria-pressed="${T.notas[i] === 0}" aria-label="Não: ${esc(c)}"`)}</div>`).join('')}${T.notas.every(x => x !== null) ? `<p class="veredito" role="status">${esc(T.fala)}</p>` : ''}</section>` : ''}`,
 };
 // O campo cresce junto com o texto, para dar para ler tudo o que foi escrito.
-function crescer(t) { const r = t.closest('.rola, .fl'), y = r?.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 6 + 'px'; if (r) r.scrollTop = y; }
+function crescer(t) { if (t.visto === t.value && t.larg === t.clientWidth) return; t.visto = t.value; t.larg = t.clientWidth; const r = t.closest('.rola, .fl'), y = r?.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 6 + 'px'; if (r) r.scrollTop = y; }
 // Não há limite de letras. Só um texto do tamanho de um livro é recusado, porque a nuvem não aceitaria; e aí o app avisa, sem cortar nada.
 const LIVRO = 30000, grande = t => t.length > LIVRO ? 'Este texto está do tamanho de um livro! Divida em partes para eu conseguir guardar.' : '';
-function desenhar(novo) {
+function desenhar(novo = false) {
   const pct = 4 + 92 * S.pos / Math.max(1, S.fila.length - 1), frio = T.ok && p.c && p.t !== 'conta' && T.reg;
   pintar(`<div class="tela"><main class="rola"><div class="barra"><button class="x" data-a="sair" aria-label="Sair da aula">${X}</button><div class="trilho" role="img" aria-label="Passo ${S.pos + 1} de ${S.fila.length}"><i style="width:${pct}%"></i><em style="left:${pct}%"><svg width="20" height="20" viewBox="-22 -22 44 44">${flor(0, 0, .95, '#FBB3C4').replaceAll('stroke-width="5"', 'stroke-width="0"')}</svg></em></div></div><h1 style="text-align:center">${p.ti}</h1>${CORPO[p.t]()}</main><div class="pe">${frio ? bot('frio', T.frio ? 'Friozinho anotado' : 'Deu friozinho', 'btn claro men frio', `aria-pressed="${!!T.frio}"`) : ''}${bot('segue', p.b || 'Continuar', 'btn', T.ok ? '' : 'disabled')}</div></div>`, ACOES, novo);
   const t = $('#txt'); if (t) { crescer(t); t.oninput = () => { T.txt = t.value; crescer(t); }; }
@@ -290,11 +310,12 @@ const semFesta = s => (s || '').replace(/^[^.!?]+!\s*/, '');
 const igual = (a, b) => { const l = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim().replace(/s$/, ''); return l(a) === l(b); };
 function julgar(res) {
   T.res = res; T.indo = false; T.manual = false; const bom = !res.faltou.length && !res.errado.length, quer = p.t === 'escreve' ? 'escreveu' : 'contou';
-  fim(bom, bom ? `Você ${quer} tudo o que não podia faltar!` : res.errado.length ? 'Tem uma parte para arrumar. Olhe aqui embaixo.' : res.certo.length ? 'Uma parte está certa, e faltou um pedaço. Olhe aqui embaixo.' : 'Ainda não chegou lá, e tudo bem. Olhe o que não podia faltar.');
+  fim(bom, bom ? `Você ${quer} tudo o que não podia faltar!` : res.errado.length ? 'Tem uma parte para arrumar. Olhe aqui embaixo.' : res.certo.length ? 'Uma parte está certa, e faltou um pedaço. Olhe aqui embaixo.' : 'Ainda não chegou lá, e tudo bem. Olhe o que não podia faltar.', '.coment');
 }
 const ACOES = {
   sair: () => { guardar(); ir(aba === 'trilha' ? 'trilha' : 'hoje'); },
   segue: () => { if (T.frio) { if (E().rev[p.c]) friozinho(p.c); if (S.fase && !p.rev) S.frios[p.c] = 1; salvar(); } S.pos++; guardar(); passo(); },
+  lembrar: () => { T.ajuda = true; desenhar(); mostrar('.lembra'); },
   frio: () => { T.frio = !T.frio; desenhar(); },
   palpita: i => { if (T.ok) return; T.sel = +i; T.ok = true; S.palpite = { txt: p.ops[i], ok: +i === 0, certa: p.ops[0] }; desenhar(); },
   toca: i => { i = +i; if (T.ok || T.sim.includes(i) || T.nao.includes(i)) return; if (p.itens[i][1]) { T.sim.push(i); const f = p.sim[T.sim.length - 1]; if (T.sim.length === p.itens.filter(x => x[1]).length) return fim(!T.nao.length, f); T.fala = f; } else { T.nao.push(i); T.fala = p.nao; } desenhar(); },
@@ -310,7 +331,7 @@ const ACOES = {
   manda: async () => {
     const t = T, txt = t.txt.trim(); if (!txt || grande(txt)) { t.erro = grande(txt) || 'Escreva um pedido primeiro.'; return desenhar(); }
     t.erro = ''; $('#txt')?.blur();
-    if (!ia.temChave()) { t.resp = p.pronta; t.pronta = true; t.ok = true; t.fala = p.dep; desenhar(); return mostrar('.falas'); }
+    if (!ia.temChave()) { t.resp = p.pronta; t.pronta = true; t.ok = true; t.fala = p.dep; desenhar(); return mostrar('.resp'); }
     t.indo = true; desenhar();
     try { t.resp = await ia.conversar(txt); t.pronta = false; } catch (e) { t.erro = e.message; }
     if (T !== t) return; t.indo = false; t.ok = true; if (t.resp && !t.erro) t.fala = p.dep; desenhar(); mostrar('.resp');
@@ -339,7 +360,7 @@ const ACOES = {
   nota: v => {
     const [i, n] = v.split('-').map(Number); T.notas[i] = n;
     if (T.notas.every(x => x !== null)) { const bom = T.notas.every(x => x === 1); T.ok = bom || !p.duas || T.vezes > 1; T.certo = bom; T.fala = bom ? 'Passou em todos os critérios!' : T.ok ? 'Boa avaliação! Se quiser, mude uma coisa e rode de novo.' : 'Agora mude uma coisa só no texto e rode de novo.'; }
-    desenhar();
+    desenhar(); mostrar('.veredito');
   },
 };
 
