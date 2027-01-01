@@ -4,7 +4,7 @@ import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, cena, certo, minis, flor } from './arte.js';
-const VERSAO = '2.1.2';
+const VERSAO = '2.2.0';
 // O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
 if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
@@ -180,9 +180,9 @@ function revisar() {
   S = novaSessao(0, f); passo();
 }
 function desafiar() {
-  const ids = Object.keys(E().rev).filter(c => existe(c) && CONCEITOS[c].tipo !== 'habilidade'), semanas = Object.keys(E().desafios).length;
+  const ids = Object.keys(E().rev).filter(c => existe(c) && CONCEITOS[c].tipo !== 'habilidade'), semanas = Object.keys(E().desafios).length, casos = CASOS.map((x, i) => i).filter(i => !CASOS[i][3] || E().feitas[CASOS[i][3]]);
   const c = ids.sort((a, b) => (E().rev[a].v - E().rev[b].v) || (a < b ? -1 : 1))[0]; if (!c) return;
-  S = { ...novaSessao(0, ['x:' + c, 'y:' + semanas % CASOS.length]), desafio: semana() }; passo();
+  S = { ...novaSessao(0, ['x:' + c, 'y:' + casos[semanas % casos.length]]), desafio: semana() }; passo();
 }
 function guardar() { if (!S?.fase || !nuvem.conta()) return; const { m, fase, fila, pos, erros, solo, frios, palpite, txt, denovo, certas, feitasR } = S; E().passo = { m, fase, fila, pos, erros, solo, frios, palpite, txt, denovo, certas, feitasR }; E().tsPasso = Date.now(); salvar(); }
 const PROPRIO = 'Deu um exemplo dela, de uma situação ou comparação';

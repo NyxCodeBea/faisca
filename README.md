@@ -2,7 +2,7 @@
 
 App pessoal para aprender IA do zero, uma coisinha por dia, com uma vaga-lume.
 
-- `js/conteudo.js`: junta tudo o que se ensina. `js/aulas.js` (aulas 1 a 7), `js/aulas2.js` (8 a 18, prompt e agente) e `js/ideias.js` (o método de cada ideia: tipo de exercício, gabarito, níveis, palpites, erros para achar e casos do desafio).
+- `js/conteudo.js`: junta tudo o que se ensina. `js/aulas.js` (aulas 1 a 7), `js/aulas2.js` (8 a 18, prompt e agente), `js/aulas3.js` (19 a 26, dados, documentos, testes, segurança e custo) e `js/ideias.js` (o método de cada ideia: tipo de exercício, gabarito, níveis, palpites, erros para achar e casos do desafio).
 - Regras do método em `js/estado.js`: 3 níveis, "aprendida" só depois de explicar sozinha em 3 dias diferentes, volta em 1, 3, 7, 16 e 35 dias, até 5 revisões por dia, friozinho primeiro.
 - `js/app.js`: telas. `js/arte.js`: desenhos. `js/estado.js`: progresso e regras do método.
 - `js/nuvem.js`: login e sincronização (Supabase, tabela `faisca_progress`, protegida por conta; mesmo login do Traço e do Passinho).

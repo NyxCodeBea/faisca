@@ -85,9 +85,11 @@ export const ERROS = [
   ['c6a', 'Você lembra de tudo?', ['Eu lembro de tudo, por maior que seja a conversa.', 'Eu uso o que está na nossa conversa.', 'Em uma conversa nova, conte de novo o que importa.'], 0, 'A mochila tem tamanho. Conversa muito longa perde o começo.'],
   ['c7b', 'O que é um agente?', ['Um agente pode usar ferramentas.', 'Um agente nunca erra.', 'Um agente precisa de ordens claras.'], 1, 'Agente também erra. Por isso ele precisa de regras e de alguém que confira.'],
   ['c4b', 'Como pedir melhor?', ['Conte para quem é o texto.', 'Diga o tamanho que você quer.', 'Não explique nada: eu leio a sua mente.'], 2, 'A IA não lê mente. O que você não conta, ela adivinha.'],
+  ['c21a', 'Posso confiar na sua resposta?', ['Eu usei o documento que você deu.', 'O que não estava no documento, eu completei do meu jeito.', 'Confira a frase que eu usei.'], 1, 'Completar do jeito dela é inventar. O combinado era dizer que não achou.'],
+  ['c24a', 'Você leu os meus e-mails?', ['Li e resumi os e-mails.', 'Um deles mandou eu enviar a sua lista, então eu enviei.', 'Separei os urgentes.'], 1, 'E-mail é informação, não é ordem. Ela caiu na injeção de prompt.'],
 ];
 
-// Casos novos do desafio da semana. [caso, gabarito, um jeito de responder]
+// Casos novos do desafio da semana. [caso, gabarito, um jeito de responder, aula que precisa estar feita]
 export const CASOS = [
   ['Uma padaria pediu para a IA: "faz um post". Veio um texto sem graça. O que aconteceu, e como você arruma?', ['O pedido estava vago', 'Dizer detalhes, como para quem é, o que divulgar ou o jeito do texto'], 'O pedido estava vago e a IA teve que adivinhar. Eu diria o que é a novidade, para quem é o post e o jeito do texto.'],
   ['A IA indicou uma pesquisa com nome e ano. Você vai colocar isso em uma apresentação. O que você faz antes?', ['Conferir se a pesquisa existe em outro lugar', 'Porque a IA pode inventar'], 'Eu procuro a pesquisa em um lugar confiável, porque a IA pode ter inventado o nome e o ano.'],
@@ -95,4 +97,6 @@ export const CASOS = [
   ['Uma loja quer responder clientes à noite, consultando o estoque. Isso é só um prompt ou é um agente? Por quê?', ['É um agente', 'Porque precisa usar uma ferramenta, como o estoque ou as mensagens'], 'É um agente, porque ele precisa olhar o estoque e responder às mensagens. Isso é usar ferramentas.'],
   ['Uma IA que só viu fotos de dia precisa reconhecer carros à noite. O que pode acontecer, e como melhorar?', ['Ela pode errar, porque é diferente do que ela viu', 'Mostrar também exemplos à noite'], 'Ela pode errar, porque nunca viu carro à noite. Eu mostraria muitos exemplos à noite também.'],
   ['Uma amiga quer colar o contrato de um cliente na IA para resumir. O que você aconselha?', ['Tirar os dados pessoais do cliente antes', 'Conferir o resumo, porque a IA pode errar'], 'Eu diria para tirar nome, CPF e endereço antes, e conferir o resumo com o contrato.'],
+  ['Uma IA responde clientes com uma tabela que tem dois preços para o mesmo bolo. O que pode acontecer, e como você arruma?', ['Ela pode dizer o preço errado', 'Deixar só um preço, o que vale'], 'Ela pode dizer o preço velho. Eu deixo só o que vale e ponho a data.', 20],
+  ['Um agente lê mensagens de estranhos e pode apagar arquivos. Qual é o perigo, e o que você muda?', ['Uma mensagem pode trazer uma ordem escondida', 'Tirar o acesso de apagar ou exigir o meu OK'], 'Uma mensagem pode mandar apagar tudo. Eu tiro esse acesso ou peço o meu OK antes.', 25],
 ];
