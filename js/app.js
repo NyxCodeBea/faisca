@@ -1,10 +1,10 @@
 import { AULAS, CONCEITOS, ULTIMA, DEPOIS, PARTES, ERROS, CASOS } from './conteudo.js';
-import { E, salvar, dia, maisDias, feitas, proxima, vencidas, plantar, acertou, errou, friozinho, contar, aprendida, dificil, semana, semanaPassada, quadro, fotografar, DIAS, naVida } from './estado.js';
+import { E, salvar, dia, maisDias, feitas, proxima, vencidas, plantar, acertou, errou, friozinho, contar, aprendida, dificil, semana, semanaPassada, quadro, fotografar, sequencia, recorde, DIAS, naVida } from './estado.js';
 import * as nuvem from './nuvem.js';
 import * as ia from './ia.js';
 import * as cofre from './cofre.js';
 import { A, BICHO, faisca, pote, cena, certo, minis, flor } from './arte.js';
-const VERSAO = '2.2.1';
+const VERSAO = '2.3.0';
 // O app não funciona dentro de outro site (alguém poderia esconder botões por cima).
 if (self !== top) { document.body.textContent = 'Abra o Faísca direto no endereço dele.'; throw new Error('dentro de outra página'); }
 const $ = s => document.querySelector(s), app = $('#app'), folha = $('#folha');
@@ -46,7 +46,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.canc
 document.addEventListener('dblclick', e => e.preventDefault());
 
 // ---------- menu ----------
-const MENU = [['hoje', 'Hoje', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'], ['trilha', 'Trilha', '<path d="M6 20c14 0-2-9 6-9s0-7 8-7"/><circle cx="4" cy="20" r="1.500"/>'], ['noticia', 'Notícia', '<path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'], ['pote', 'Potinho', '<path d="M7 4h10v4H7zM6 8c-3 3-2 6-2 9 0 2 1 3 3 3h10c2 0 3-1 3-3 0-3 1-6-2-9"/>']];
+const MENU = [['hoje', 'Hoje', '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'], ['trilha', 'Trilha', '<path d="M6 20c14 0-2-9 6-9s0-7 8-7"/><circle cx="4" cy="20" r="1.500"/>'], ['noticia', 'Notícia', '<path d="M4 5h13v14H6a2 2 0 01-2-2zM17 9h3v8a2 2 0 01-2 2M8 9h5M8 13h5"/>'], ['pote', 'Progresso', '<path d="M5 6h14v14H5zM5 10.500h14M9 3.500v4M15 3.500v4M9 15.200l2 2 4-4"/>']];
 const nav = () => `<nav class="nav" aria-label="Menu">${MENU.map(([k, n, d]) => `<button data-a="ir:${k}" ${aba === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>${n}</button>`).join('')}</nav>`;
 const tela = (corpo, a = {}, novo) => pintar(`<div class="tela"><main class="rola">${corpo}</main>${nav()}</div>`, { ir, ...a }, novo);
 const TELAS = { hoje, trilha, noticia, pote: potinho, ajustes };
@@ -84,6 +84,13 @@ const hora = () => { const h = new Date().getHours(); return teste || (h >= 5 &&
 const ceu = () => { const c = $('.cena'); if (c) c.className = 'cena ' + hora(); };
 setInterval(ceu, 60000); document.addEventListener('visibilitychange', ceu);
 const testar = () => { const t = Date.now(); toques = [...toques.filter(x => t - x < 3000), t]; if (toques.length >= 5) { toques = []; teste = HORAS[HORAS.indexOf(teste) + 1] || ''; ceu(); } };
+const LETRAS = [...'STQQSSD'], plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+const porExtenso = k => new Date(k + 'T12:00').toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+// A semana na tela Hoje: os dias feitos acendem. Tocar leva ao calendário inteiro.
+function cartaoSemana() {
+  const n = sequencia(), ini = new Date(semana() + 'T12:00'), h = dia();
+  return `<button class="card semana" data-a="ir:pote" aria-label="${plural(n, 'dia seguido', 'dias seguidos')}. Ver o calendário"><span class="linha"><b>${n ? plural(n, 'dia seguido', 'dias seguidos') : 'Sua semana'}</b><span class="s">Ver calendário</span></span><span class="sete" aria-hidden="true">${LETRAS.map((l, i) => { const d = maisDias(i, ini), f = E().dias[d]; return `<span><small>${l}</small><i class="${f ? 'feito' : ''} ${d === h ? 'hj' : ''}">${f ? certo : +d.slice(8)}</i></span>`; }).join('')}</span></button>`;
+}
 const hojeBR = () => new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).replace('-feira', '');
 function hoje(novo) {
   const n = proxima(), tem = n <= ULTIMA, v = devidas().length, fez = Object.values(E().feitas).some(f => f.em === dia()), meio = E().passo?.fase === n && tem;
@@ -98,6 +105,7 @@ function hoje(novo) {
   const cartao = k => `<button class="mini ${k === n ? 'ja' : ''}" data-a="espiar:${k}"><svg viewBox="0 0 90 62" aria-hidden="true">${minis[(k - 1) % 3]}</svg>${E().feitas[k] ? certo : ''}<span>${AULAS[k].curto}</span></button>`;
   tela(`<div class="dia"><button data-a="testar">${esc(E().nome)} · ${hojeBR()}</button><button class="x" data-a="ir:ajustes" aria-label="Ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M4 8h7M19 8h1M4 16h1M13 16h7"/><circle cx="15" cy="8" r="3"/><circle cx="9" cy="16" r="3"/></svg></button></div>
   <section class="folhas"><div class="frente">${cena(feitas(), hora())}<div class="info"><p class="rot">${rot}</p><h1 class="dest">${dest}</h1>${nome ? `<h2>${esc(nome)}</h2>` : ''}${fala ? `<p>${esc(fala)}</p>` : ''}${v ? '<button class="btn" data-a="revisar">Vamos lembrar</button>' : ''}${tem ? v ? aula('claro men', 'Ir para a aula') : fez && !meio ? aula('claro men', 'Quero mais uma') : aula('', meio ? 'Continuar' : 'Vamos brincar') : ''}${dificil() ? '<p class="s">Você foi muito bem nos últimos dias, então hoje está um tiquinho mais difícil.</p>' : ''}</div></div></section>
+  ${cartaoSemana()}
   ${temDesafio() ? '<section class="card pilha" style="background:#FFE7A6"><h2>Desafio da semana</h2><p>Explicar um tema e resolver um caso novo, sem pista nenhuma.</p><button class="btn claro men" data-a="desafiar">Topo o desafio</button></section>' : ''}
   ${E().feitas[5] && dia() <= LEMBRAR_ATE ? `<section class="card lembra casa"><h2>As 4 perguntinhas</h2><ol>${QUATRO.map(([q, d]) => `<li>${q}<span class="s">${d}</span></li>`).join('')}</ol></section>` : ''}
   <p class="rot">Fases</p><div class="tres">${[ini, ini + 1, ini + 2].map(cartao).join('')}</div><p class="s" style="text-align:center">Sem pressa. Se pular um dia, eu espero você.</p>`, { jogar: k => iniciar(+k), revisar, desafiar, espiar, testar }, novo !== false);
@@ -127,16 +135,39 @@ function cartaoQuadro() {
   const linha = (k, nome, cor) => { const d = a ? q[k] - a[k] : 0; return `<div class="nivel"><b>${nome}</b><span>${q[k]}</span><div><i style="width:${Math.round(q[k] / t * 100)}%;background:${cor}"></i></div>${a ? `<small> ${d > 0 ? d + ' a mais que na semana passada' : d < 0 ? -d + ' a menos que na semana passada' : 'Igual à semana passada'}</small>` : ''}</div>`; };
   return `<section class="card pilha"><h2>Como você está</h2>${linha('s', 'Explico sozinha', '#8FCB86')}${linha('a', 'Explico com ajuda', '#FFCD5C')}${linha('n', 'Ainda não', '#F49A84')}${a ? '' : '<p class="s">Na semana que vem, eu mostro o que mudou.</p>'}</section>`;
 }
-function potinho() {
-  const n = feitas(), ids = Object.keys(E().rev).filter(existe), d = Object.keys(E().dias).length, ap = ids.filter(aprendida).length, pr = Object.entries(E().prompts).filter(([k]) => AULAS[k]);
-  tela(`<section class="folhas"><div class="frente"><div class="figura pt">${pote(n)}</div><div class="info"><p class="rot">Seu potinho</p><h1 class="dest">${n}<small> ${n === 1 ? 'luzinha' : 'luzinhas'}</small></h1><p>${n ? `em ${d} ${d === 1 ? 'dia' : 'dias'} de estudo!` : 'Cada coisinha que você aprende vira uma luz aqui.'}</p></div></div></section>
+// Calendário do mês. Só lê o que já está guardado: os dias feitos, as aulas de cada dia e as respostas.
+let mes = '', escolhido = '';
+function calendario() {
+  const h = dia(); mes ||= h.slice(0, 7);
+  const [a, m] = mes.split('-').map(Number), primeiro = (new Date(a, m - 1, 1).getDay() + 6) % 7, total = new Date(a, m, 0).getDate(), inicio = (Object.keys(E().dias).sort()[0] || h).slice(0, 7);
+  const cel = [...Array(primeiro)].map(() => '<span></span>'); let feitos = 0;
+  for (let n = 1; n <= total; n++) {
+    const d = `${mes}-${String(n).padStart(2, '0')}`, f = E().dias[d]; if (f) feitos++;
+    const c = `<i class="${f ? 'feito' : ''} ${d === h ? 'hj' : ''}">${n}</i>`;
+    cel.push(f ? `<button data-a="verdia:${d}" aria-pressed="${escolhido === d}" aria-label="${porExtenso(d)}, feito">${c}</button>` : `<span aria-label="${porExtenso(d)}${d === h ? ', hoje' : ''}">${c}</span>`);
+  }
+  const aulas = Object.keys(E().feitas).filter(k => AULAS[k] && E().feitas[k].em === escolhido), q = E().ritmo[escolhido]?.q || 0;
+  const nome = new Date(a, m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
+  const seta = (dir, rot, pode, d) => `<button class="x" data-a="mes:${dir}" aria-label="${rot}" ${pode ? '' : 'disabled'}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg></button>`;
+  return `<div class="mes">${seta(-1, 'Mês anterior', mes > inicio, 'M15 5l-7 7 7 7')}<h2>${nome[0].toUpperCase() + nome.slice(1)}</h2>${seta(1, 'Próximo mês', mes < h.slice(0, 7), 'M9 5l7 7-7 7')}</div>
+  <div class="grade7 s" aria-hidden="true">${LETRAS.map(l => `<span>${l}</span>`).join('')}</div><div class="grade7 cal">${cel.join('')}</div>
+  <p class="s" role="status">${escolhido.startsWith(mes) && E().dias[escolhido] ? `<b>${porExtenso(escolhido)}</b><br>${[...aulas.map(k => `Aula ${k}: ${AULAS[k].nome}`), q ? plural(q, 'pergunta respondida', 'perguntas respondidas') : ''].filter(Boolean).join('<br>') || 'Você estudou neste dia.'}` : `${plural(feitos, 'dia feito', 'dias feitos')} neste mês. ${feitos ? 'Toque em um dia aceso para ver o que você fez.' : ''}`}</p>`;
+}
+function cartaoTrilha() {
+  const blocos = Object.keys(PARTES).map(Number), barra = (nome, f, t, cor) => `<div class="nivel"><b>${nome}</b><span>${f} de ${t}</span><div><i style="width:${Math.round(f / t * 100)}%;background:${cor}"></i></div></div>`, n = feitas();
+  return `<section class="card pilha"><h2>Progresso na trilha</h2>${barra('Aulas feitas', n, ULTIMA, '#FFCD5C')}<p class="s">${Math.round(n / ULTIMA * 100)}% da trilha${n < ULTIMA ? `. ${plural(ULTIMA - n, 'aula falta', 'aulas faltam')}.` : ' completa!'}</p>${blocos.map((b, i) => { const ks = Object.keys(AULAS).map(Number).filter(k => k >= b && k < (blocos[i + 1] || 1e9)); return barra(PARTES[b], ks.filter(k => E().feitas[k]).length, ks.length, ['#8FCB86', '#FBB3C4', '#9CC7EE', '#F49A84'][i % 4]); }).join('')}</section>`;
+}
+function potinho(novo) {
+  const n = feitas(), ids = Object.keys(E().rev).filter(existe), d = Object.keys(E().dias).length, ap = ids.filter(aprendida).length, pr = Object.entries(E().prompts).filter(([k]) => AULAS[k]), s = sequencia(), rec = recorde();
+  tela(`<section class="folhas"><div class="frente info solta"><p class="rot">Seu progresso</p><h1 class="dest">${s}<small> ${s === 1 ? 'dia seguido' : 'dias seguidos'}</small></h1><p>${!d ? 'Termine uma aula ou uma revisão para acender o primeiro dia.' : !s ? 'Hoje é um bom dia para começar de novo.' : E().dias[dia()] ? 'O dia de hoje já está aceso!' : 'Falta acender o dia de hoje.'}</p>${d ? `<p class="s">Maior sequência: ${plural(rec, 'dia', 'dias')}. No total: ${plural(d, 'dia', 'dias')} de estudo.</p>` : ''}${calendario()}</div></section>
+  ${cartaoTrilha()}
   ${ids.length ? cartaoQuadro() : ''}
+  <section class="card pilha"><h2>Seu potinho</h2>${pote(n)}<p style="text-align:center">${n ? `${plural(n, 'luzinha acesa', 'luzinhas acesas')}` : 'Cada coisinha que você aprende vira uma luz aqui.'}</p></section>
   ${ids.length ? `<section class="card pilha"><h2>Suas ideias</h2><p class="s">${ap} de ${ids.length} aprendidas. Aprendida é quando você explica sozinha em ${DIAS} dias diferentes.</p>${ids.map(c => `<p>${esc(CONCEITOS[c].ideia)}<br><span class="s">${estado(c)}</span></p>`).join('')}</section>` : ''}
   ${pr.length ? `<section class="card pilha"><h2>Feitos por você</h2>${pr.map(([k, x]) => `<p class="resp"><b>${AULAS[k].nome}</b><br>${esc(x.txt)}</p>`).join('')}</section>` : ''}
   ${Object.keys(E().explica).length ? `<section class="card pilha"><h2>Do seu jeito</h2>${Object.entries(E().explica).filter(([k]) => AULAS[k]).map(([k, x]) => `<div class="pilha"><p class="resp"><b>${AULAS[k].nome}</b><br>${esc(x.txt)}</p>${bot('completar:' + k, 'Completar', 'btn claro men')}</div>`).join('')}</section>` : ''}
-  <p class="s" style="text-align:center">As luzes nunca apagam, mesmo se você ficar uns dias sem vir.</p>`, { completar });
+  <p class="s" style="text-align:center">As luzes nunca apagam, mesmo se você ficar uns dias sem vir.</p>`, { completar, verdia: k => { escolhido = escolhido === k ? '' : k; potinho(false); }, mes: x => { const [a, m] = mes.split('-').map(Number), q = new Date(a, m - 1 + +x, 1); mes = `${q.getFullYear()}-${String(q.getMonth() + 1).padStart(2, '0')}`; escolhido = ''; potinho(false); } }, novo !== false);
 }
-
 function completar(k) {
   if (!AULAS[k]) return;
   abrir(`<h2>${AULAS[k].nome}</h2><label class="campo">Com as suas palavras<textarea id="t2" rows="5">${esc(E().explica[k]?.txt)}</textarea></label><p id="e2" class="erro" role="alert"></p>${bot('grava', 'Salvar', 'btn')}`, { grava: () => {
@@ -380,11 +411,11 @@ function terminar() {
     recado = c && s.solo[c] ? aprendida(c) ? 'Você já explicou essa ideia sozinha em 3 dias. Ela está aprendida!' : `Você explicou sozinha! Dia ${st.rev[c].dias.length} de ${DIAS}. Em outro dia, ela volta com outra pergunta.` : 'Amanhã a ideia volta de outro jeito, com uma pista.';
   }
   if (s.desafio) st.desafios[s.desafio] = { certas: s.certas, ts: Date.now() };
-  fotografar(existe); S = T = null; salvar(); const n = proxima();
+  fotografar(existe); S = T = null; mes = escolhido = ''; salvar(); const n = proxima(), seg = sequencia();
   const cor = ['#FFCD5C', '#FBB3C4', '#8FCB86', '#9CC7EE', '#F49A84'], total = s.feitasR;
   pintar(`<div class="tela">${[...Array(20)].map((_, i) => `<i class="conf" style="left:${(i * 37) % 100}%;background:${cor[i % 5]};animation-delay:${(i % 8) * .14}s"></i>`).join('')}<main class="rola"><h1 style="text-align:center">${s.desafio ? 'Desafio feito!' : primeira ? 'Mais uma luzinha!' : k ? 'Muito bem!' : s.certas === total ? 'Que memória!' : 'Valeu o treino!'}</h1>${s.desafio ? `<p class="bolha">${s.certas === 2 ? 'Você resolveu os dois, sem pista!' : s.certas === 1 ? 'Um dos dois saiu completo. Semana que vem tem outro!' : 'Os dois eram difíceis mesmo. Semana que vem tem outro!'}</p>${cartaoQuadro()}` : pote(feitas())}
-  ${k ? `<section class="card pilha"><h2>${primeira ? 'A ideia de hoje' : 'As ideias da aula'}</h2>${AULAS[k].conc.map(c => `<p>${esc(CONCEITOS[c].ideia)}</p>`).join('')}</section><p class="s" style="text-align:center">${recado}</p>` : s.desafio ? '' : `<p class="bolha">${s.certas === total ? 'Você lembrou de tudo!' : `Você lembrou de ${s.certas} de ${total}. O que escapou volta amanhã, com mais ajuda.`}</p>`}</main>
-  <div class="pe">${!k && !s.desafio && n <= ULTIMA ? bot('jogar:' + n, 'Ir para a aula', 'btn') : ''}${bot('ir:' + (k ? 'pote' : 'hoje'), k ? 'Guardar no potinho' : 'Voltar ao jardim', 'btn ' + (!k && !s.desafio && n <= ULTIMA ? 'claro' : ''))}</div></div>`, { ir, jogar: x => iniciar(+x) });
+  ${k ? `<section class="card pilha"><h2>${primeira ? 'A ideia de hoje' : 'As ideias da aula'}</h2>${AULAS[k].conc.map(c => `<p>${esc(CONCEITOS[c].ideia)}</p>`).join('')}</section><p class="s" style="text-align:center">${recado}</p>` : s.desafio ? '' : `<p class="bolha">${s.certas === total ? 'Você lembrou de tudo!' : `Você lembrou de ${s.certas} de ${total}. O que escapou volta amanhã, com mais ajuda.`}</p>`}<p class="s" style="text-align:center">O dia de hoje está aceso! ${seg > 1 ? `São ${seg} dias seguidos.` : ''}</p></main>
+  <div class="pe">${!k && !s.desafio && n <= ULTIMA ? bot('jogar:' + n, 'Ir para a aula', 'btn') : ''}${bot('ir:' + (k ? 'pote' : 'hoje'), k ? 'Ver meu progresso' : 'Voltar ao jardim', 'btn ' + (!k && !s.desafio && n <= ULTIMA ? 'claro' : ''))}</div></div>`, { ir, jogar: x => iniciar(+x) });
 }
 
 // ---------- chave do Gemini ----------

@@ -72,6 +72,11 @@ export function friozinho(c) { mudar(c, { em: maisDias(1), frio: true }); contar
 // Fácil demais: nos últimos 3 dias de estudo não houve erro nem friozinho. Aí os passos ficam mais difíceis, sem pular nada.
 export function dificil() { const d = Object.keys(st.ritmo).filter(k => k < dia() && st.ritmo[k].q >= 3).sort().slice(-3); return d.length === 3 && d.every(k => !st.ritmo[k].e && !st.ritmo[k].f); }
 
+// ---------- dias feitos ----------
+// Dias seguidos até hoje. Se hoje ainda não foi feito, a sequência de ontem continua valendo até o dia acabar.
+export function sequencia() { let n = 0, i = st.dias[dia()] ? 0 : -1; while (st.dias[maisDias(i)]) { n++; i--; } return n; }
+export function recorde() { let maior = 0, n = 0, antes = ''; for (const d of Object.keys(st.dias).filter(k => st.dias[k]).sort()) { n = antes && maisDias(1, new Date(antes + 'T12:00')) === d ? n + 1 : 1; maior = Math.max(maior, n); antes = d; } return maior; }
+
 // ---------- a semana ----------
 export const semana = (d = new Date()) => maisDias(-((d.getDay() + 6) % 7), d); // a segunda-feira
 export const grupo = c => { const r = st.rev[c]; return r.nivel === 3 && r.dias.length ? 's' : r.nivel >= 2 ? 'a' : 'n'; };
