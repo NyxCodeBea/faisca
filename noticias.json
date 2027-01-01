@@ -1,6 +1,34 @@
 {
- "em": "2026-12-31T16:27:33+00:00",
+ "em": "2027-01-01T16:44:35+00:00",
  "itens": [
+  {
+   "t": "Meet the new tech laws of 2027",
+   "l": "https://www.theverge.com/policy/1062472/state-tech-ai-laws-2027",
+   "f": "The Verge",
+   "d": "2027-01-01",
+   "r": "As of today, AI and social media users in many states are living under new rules meant to limit online mental health hazards, rising energy costs, undisclosed AI deepfakes, and more. The laws include bans on algorithmic..."
+  },
+  {
+   "t": "Physical AI’s big year came with warning signs of a possible slowdown",
+   "l": "https://arstechnica.com/ai/2027/01/physical-ais-big-year-came-with-flashing-warning-signs-for-robotmaxxing/",
+   "f": "Ars Technica",
+   "d": "2027-01-01",
+   "r": "Physical AI trends to watch are remaking work, war, and robotics supply chains."
+  },
+  {
+   "t": "AI is coming up with math that even experts find strange",
+   "l": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
+   "f": "TechCrunch",
+   "d": "2026-12-31",
+   "r": "AI may be coming up with ideas of its own now, including a strange new kind of math."
+  },
+  {
+   "t": "The AI graveyard: a running list of projects and startups that didn’t make it",
+   "l": "https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/",
+   "f": "TechCrunch",
+   "d": "2026-12-31",
+   "r": "From Apple's repeatedly delayed Siri AI to OpenAI's messy \"super app\" launch, here's a look at the AI projects that shut down or missed expectations."
+  },
   {
    "t": "AI-powered approach could unlock more powerful magnets for fusion energy",
    "l": "https://news.mit.edu/2026/ai-powered-approach-could-unlock-more-powerful-magnets-fusion-energy-1231",
@@ -44,13 +72,6 @@
    "r": "2026 was the year of fibermaxxing, Robert Pattinson's omnipresence, and the Knicks' historic championship run. It was also, undoubtedly, the year of AI security disasters - and the people trying to stop them. Starting..."
   },
   {
-   "t": "Google pulls yet another Pixel AI feature that it hyped at launch",
-   "l": "https://www.theverge.com/tech/1063485/google-pixel-ai-removes-camera-coach-feature",
-   "f": "The Verge",
-   "d": "2026-12-30",
-   "r": "After making its debut on the Pixel 10 last year, Google is now scrapping the Camera Coach feature that's designed to help you take better photos. In an email sent to Pixel users, Google says Camera Coach will be..."
-  },
-  {
    "t": "Meta has been selling a sunny story about AI, but in private, its chief AI officer painted a different picture",
    "l": "https://techcrunch.com/2026/12/29/meta-has-been-selling-a-sunny-story-about-ai-but-in-private-its-chief-ai-officer-painted-a-different-picture/",
    "f": "TechCrunch",
@@ -63,20 +84,6 @@
    "f": "TechCrunch",
    "d": "2026-12-29",
    "r": "Below is a list of some of our favorites that covered cybersecurity and defense, AI, EVs and autonomous vehicles, venture capital, and climate tech."
-  },
-  {
-   "t": "XPeng CEO says humanoid robots could become more profitable than its cars",
-   "l": "https://techcrunch.com/2026/12/29/xpeng-ceo-says-humanoid-robots-could-become-more-profitable-than-its-cars/",
-   "f": "TechCrunch",
-   "d": "2026-12-29",
-   "r": "XPeng founder and CEO He Xiaopeng told TechCrunch that he expects the company’s humanoid robotics business to generate more profit than its automotive business within three to four years."
-  },
-  {
-   "t": "Nvidia’s biggest startup bets since 2023, from AI labs to robots",
-   "l": "https://techcrunch.com/2026/12/29/nvidias-ai-empire-a-look-at-its-top-startup-investments/",
-   "f": "TechCrunch",
-   "d": "2026-12-29",
-   "r": "Over the last few years, Nvidia has used its ballooning fortunes to invest in more than 100 AI startups. Here are the semiconductor giant's largest investments."
   },
   {
    "t": "60 of our biggest announcements in 2026",
